@@ -41,6 +41,41 @@ fast and moved by about 1000 ppm with the conditions; those measurements are
 in [archive/RTC_LSI_Clock_2026-10.md](archive/RTC_LSI_Clock_2026-10.md) and
 [archive/RTC_Drift_Measurements.md](archive/RTC_Drift_Measurements.md).
 
+## Crystal Start-up
+
+The crystal is started before the generated clock setup and timed:
+`HseStartup_Measure()` (`User/Src/Clock/HseStartup.cpp`), called in `main()`
+from the `Init` user section, right after `HAL_Init()`. The MCU is still on
+HSI16 there. It sets `HSEON` and waits for `HSERDY`, timing it to the
+microsecond on the HAL tick (TIM1 counts at 1 MHz and overflows into
+`HAL_IncTick()` every millisecond). `SystemClock_Config()` then finds the
+crystal ready.
+
+It waits as long as the crystal takes. Without it, `HAL_RCC_OscConfig()`
+gives up after `HSE_STARTUP_TIMEOUT`, 100 ms, and `Error_Handler()` then loops
+with interrupts off: no display, no USB, no log, no LED, and no watchdog to
+reset it. The measurement makes that case visible:
+
+| Start-up time | What shows |
+| --- | --- |
+| Under 100 ms | Nothing until the boot screens. |
+| 100 ms or more | `LED_1` and `LED_2` blink together at 5 Hz, from 100 ms until the crystal is ready, then go dark until the heartbeat starts. A board that keeps blinking has a crystal that does not start. |
+
+Once the board is up, the time is reported in three places:
+
+- **Boot screen:** numeric display 3 of the host's address screen shows `H`
+  and the time in ms, as precise as three digits allow: `H0.84`, `H12.3`,
+  `H123`, or `H---` from 1 s on ([Display.md](../../Docs/Display.md#boot-screens)).
+- **Log:** `Crystal started in 0.849 ms` at `INFO`, or `Crystal started late:
+  <time> (the HAL gives up at 100 ms)` at `WARN` from 100 ms on, which the
+  [error log](Console.md#error-log) keeps over a reset.
+- **Console:** the `crystal` line of [`status`](Console.md#status).
+
+The host board measured 0.849 ms after a flash and hard reset (build 18,
+2026-11-29). The measurement covers every boot, so a start that is slow only
+sometimes, for example when the board is powered from a PC that is switched
+off, shows in the boot screen and the error log of that boot.
+
 ## CubeMX Configuration
 
 In `HostControllerA.ioc`:

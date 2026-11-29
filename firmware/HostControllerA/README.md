@@ -88,7 +88,7 @@ Hardware issue IDs (C-1, H-1, ...) refer to
 | Local LED board: interrupt-driven multiplexing, refresh progress bar | ✅ | Matrix column 1 stays lit on the prototype ([Display-Issues.md](../../KiCad/Docs/Display-Issues.md)) | [Display.md](../Docs/Display.md) |
 | Blinking and four brightness levels per segment and pixel | ✅ | The forecast's matrix rows carry levels and blink; the clock's colon and the progress bar blink | [Display.md](../Docs/Display.md#blink-and-brightness-levels) |
 | Numeric formatting: fixed point, time, display text, `?`, "no data" | ✅ | -0.5 shows as `-0.5`; the forecast's numerics are text such as `d 12`; anything that does not fit four digits shows the error pattern | [Display.md](../Docs/Display.md#numeric-representation) |
-| Boot screens: slot test, then the host's strap address and build number | ✅ | Shared with the display boards | [Display.md](../Docs/Display.md#boot-screens) |
+| Boot screens: slot test, then the host's strap address, build number and crystal start-up time | ✅ | Shared with the display boards | [Display.md](../Docs/Display.md#boot-screens) |
 | Remote display boards over I2C | ✅ | Board `0x11` runs the [DisplayController](../DisplayController/README.md) firmware; I2C pull-ups needed (H-4) | [I2C.md](../Docs/I2C.md) |
 | Timeline sync: the display boards' refresh, blinking and heartbeat in step with the host's | 🟡 | `DisplaySync` broadcasts on the I2C general call at boot, on request and every 2 min, and polls each board's status; `time sync [now]`. Unit tested, simulated and bench-measured on one board | [TimelineSync.md](../Docs/TimelineSync.md) |
 | Heartbeat on `LED_1`, 20 ms every 2 s | ✅ | From the refresh interrupt, so it shows the refresh is running | [TimelineSync.md](../Docs/TimelineSync.md#the-timeline-on-every-board) |
@@ -97,6 +97,7 @@ Hardware issue IDs (C-1, H-1, ...) refer to
 | RTC clock on numeric display 3, `time` commands | ✅ | Lost on power loss (no LSE crystal or backup battery) | [RTC.md](Docs/RTC.md) |
 | Clock sync from the server, with drift measurement | ✅ | | [RTC.md](Docs/RTC.md#sync-from-the-api) |
 | RTC on the 24 MHz crystal (HSE / 32), clock trim | ✅ | The crystal's error not measured yet; `time trim` by hand, ±1000 ppm | [RTC.md](Docs/RTC.md#clock-source) |
+| Crystal start-up timed at every boot: `LED_1` and `LED_2` blink together while it is late, then the boot screen, `status` and the error log | ✅ | Waits as long as the crystal takes instead of the HAL's 100 ms; the late path (blinking) not yet seen on a board | [RTC.md](Docs/RTC.md#crystal-start-up) |
 | System clock from the 24 MHz crystal | ✅ | `time hsi` and `tools/hsi_measure.py`'s trim are left over from HSI16 and have no effect | [TimelineSync.md](../Docs/TimelineSync.md#the-hosts-clock) |
 | **Power and sensing** | | | |
 | Current, temperature and VDDA monitor | ✅ (reworked board) | Needs the C-1 and H-1 rework | [CurrentSense.md](Docs/CurrentSense.md) |

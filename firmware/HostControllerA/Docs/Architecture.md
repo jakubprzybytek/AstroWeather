@@ -25,7 +25,10 @@ there stay inside `USER CODE` sections (see
 
 `main()` in `Core/Src/main.c` runs the generated sequence:
 
-1. `HAL_Init()`, `SystemClock_Config()`.
+1. `HAL_Init()`; `HseStartup_Measure()` from the `Init` user section starts
+   the 24 MHz crystal and times it, waiting as long as it takes
+   ([RTC.md](RTC.md#crystal-start-up)); then `SystemClock_Config()`, which
+   finds the crystal ready.
 2. `MX_GPIO_Init()`, `MX_DMA_Init()`, `MX_SPI1_Init()`, `MX_USART2_UART_Init()`,
    `MX_SPI3_Init()`, `MX_I2C1_Init()`, `MX_TIM2_Init()`, `MX_ADC1_Init()`,
    `MX_RTC_Init()`. The `Check_RTC_BKUP` user section returns early from

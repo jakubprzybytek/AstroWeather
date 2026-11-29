@@ -145,11 +145,10 @@ accepted record can still be lost here.
 
 The console and log tasks have the same priority, so a command's whole reply is
 normally queued before any of it is sent. A reply of more than 16 lines would
-push its own first lines out. `help` and `errors` send through
+push its own first lines out. `help`, `errors` and `status` send through
 `Console::PacedOutput` (`User/Src/Console/PacedOutput.cpp`), which pauses
 30 ms after every 8 lines so the log task can drain the queue; `help all`,
-over 200 lines, arrives whole. `status` is kept under 16 lines by a comment in
-`StatusCommand.cpp`. `eeprom dump` prints 32 lines and relies on the log task
+over 200 lines, arrives whole. `eeprom dump` prints 32 lines and relies on the log task
 getting time between the I2C reads; a `dropped` count that rises during a dump
 means lines were lost.
 
@@ -322,12 +321,13 @@ come from the same place. Replies are paced; see [Burst size](#burst-size).
 
 ### status
 
-A one-screen summary, 15 lines on the HostController:
+A one-screen summary, 16 lines on the HostController:
 
 ```text
 OK status
 firmware   HostController, build 42, built 2026-09-23 10:12:40
 uptime     0d 00:03:11
+crystal    started in 0.849 ms at boot
 heap       24752 B free, 19352 B lowest since boot
 stats      off
 eeprom     answering at 0x50, 512 bytes
@@ -346,6 +346,7 @@ remote     0x10 host 0x11 no 0x12 no 0x13 no 0x14 no
 | --- | --- |
 | `firmware` | Variant, build number (`BUILD_NUMBER`) and build time. |
 | `uptime` | `d hh:mm:ss` from the RTOS tick, which wraps after about 49 days. |
+| `crystal` **HC** | How long the 24 MHz crystal took to start at this boot, to the microsecond; `, LATE: the HAL gives up at 100 ms` is appended from 100 ms on. See [RTC.md](RTC.md#crystal-start-up). |
 | `heap` | Free FreeRTOS heap now and the lowest it has been. |
 | `stats` | `on, every 5 s` or `off`. |
 | `eeprom` | Probed now: `answering at 0x50, 512 bytes` or `NOT ANSWERING at 0x50`. `not present in this variant` when there is no EEPROM; the `settings` and `wifi` lines are then left out. |
