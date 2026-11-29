@@ -417,7 +417,8 @@ away.
 ### When a refresh is due
 
 Only the time of the **last successful refresh** is kept. The latest slot is
-done when that time is at or after the slot's start. So:
+done when that time is at or after the slot's start and a refresh has
+succeeded since boot. So:
 
 - **Any trigger counts.** A successful switch 1, `astro refresh` or
   `wifi test` refresh inside a slot means the scheduler skips that slot.
@@ -428,11 +429,16 @@ done when that time is at or after the slot's start. So:
   runs it.
 - **Unset clock.** With no success yet, or the clock not set after a power-up,
   a refresh is due at once. That refresh also sets the clock.
+- **Reset.** The forecast is held in RAM, so after a reset or a flash a
+  refresh is due at once, even inside a slot the kept last success already
+  covers; otherwise the host would show "no data" until the next slot. A
+  failure is then retried as below.
 
 The last success is stored in RTC backup register `DR1`
 (`RTC_ASTRO_REFRESH_BKP_REGISTER` in `Core/Inc/main.h`), next to the time
 itself. `init()` restores it only when the clock is set and the register is
-not zero. Like the time, it **survives a reset or flashing but not a power
+not zero. The restored time places the slots and fills `last ok` in
+[`status`](Console.md#status), but does not make the current slot done. Like the time, it **survives a reset or flashing but not a power
 loss**; see [RTC.md](RTC.md#reset-and-power-loss).
 
 ### Failures
