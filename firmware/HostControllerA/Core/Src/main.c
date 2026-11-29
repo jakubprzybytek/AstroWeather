@@ -24,6 +24,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <AstroWeather.hpp>
+#include <Clock/HseStartup.hpp>
 #include "task.h"
 #include "stm32g0xx_ll_crs.h"
 /* USER CODE END Includes */
@@ -111,7 +112,10 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+  /* Start the crystal and time it, waiting as long as it takes, so that
+     SystemClock_Config() finds it ready instead of failing after 100 ms
+     (Docs/RTC.md#crystal-start-up). */
+  HseStartup_Measure();
   /* USER CODE END Init */
 
   /* Configure the system clock */

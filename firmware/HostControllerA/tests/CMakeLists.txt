@@ -45,6 +45,9 @@ add_native_test(rtc_trim_tests
 add_native_test(clock_sync_tests
     SOURCES ClockSyncTests.cpp
 )
+add_native_test(hse_startup_tests
+    SOURCES HseStartupTests.cpp
+)
 
 # Display sync
 add_native_test(sync_schedule_tests

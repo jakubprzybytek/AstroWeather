@@ -1,5 +1,7 @@
 #include <Console/StatusCommand.hpp>
 
+#include <Console/PacedOutput.hpp>
+
 #include <Debug/FirmwareInfo.hpp>
 #include <Debug/LogService.hpp>
 #include <Device/Eeprom24AA04.hpp>
@@ -8,6 +10,7 @@
 #include <Astro/AstroDataRefreshTask.hpp>
 #include <Clock/CalendarDate.hpp>
 #include <Clock/ClockTask.hpp>
+#include <Clock/HseStartup.hpp>
 #include <Display/LowBrightness.hpp>
 #include <WiFi/St67HttpFetchTask.hpp>
 
@@ -23,8 +26,10 @@
 namespace Console {
 namespace {
 
-// The whole reply is one burst, so it must stay under the 16-line log queue;
-// see HelpCommand.cpp. It is currently 14 lines after "OK status".
+// The reply, 15 lines after "OK status", is paced so it cannot fill the
+// 16-line log queue with lines other tasks log meanwhile (PacedOutput.hpp).
+// Reset at the start of every 'status'.
+PacedOutput reply;
 
 void line(const char* format, ...)
 {
@@ -34,7 +39,7 @@ void line(const char* format, ...)
     va_start(arguments, format);
     std::vsnprintf(text, sizeof(text), format, arguments);
     va_end(arguments);
-    LogService::instance().sendLine(text);
+    reply.line(text);
 }
 
 // Elapsed time as d hh:mm:ss. The 1 kHz tick wraps after ~49 days.
@@ -294,7 +299,7 @@ void reportRemoteBoards(Display::Display* display)
         std::snprintf(&text[used], sizeof(text) - static_cast<std::size_t>(used),
                       "; host 0x%02X has no block", static_cast<unsigned>(display->localAddress()));
     }
-    LogService::instance().sendLine(text);
+    reply.line(text);
 }
 
 } // namespace
@@ -329,10 +334,18 @@ CommandResult handleStatusCommand(const char* command, Display::Display* display
     char uptime[24];
     formatDuration(osKernelGetTickCount(), uptime, sizeof(uptime));
 
-    LogService::instance().sendLine("OK status");
+    reply = PacedOutput{};
+    reply.line("OK status");
     line("firmware   %s, build %lu, built %s", firmwareVariant(),
          static_cast<unsigned long>(firmwareBuildNumber()), firmwareBuildTime());
     line("uptime     %s", uptime);
+    {
+        const uint32_t us = HseStartup::microseconds();
+        char took[16];
+        HseStartup::formatText(us, took, sizeof(took));
+        line("crystal    started in %s at boot%s", took,
+             HseStartup::late(us) ? ", LATE: the HAL gives up at 100 ms" : "");
+    }
     line("heap       %lu B free, %lu B lowest since boot",
          static_cast<unsigned long>(xPortGetFreeHeapSize()),
          static_cast<unsigned long>(xPortGetMinimumEverFreeHeapSize()));

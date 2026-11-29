@@ -25,12 +25,16 @@ LogicalBoardState slotTestState(uint8_t slot);
 // "Ad" and the 7-bit I2C address in hex on numeric display 1, e.g. "Ad12" for
 // 0x12; "Ad--" for an address outside 0x01-0xFF. The firmware build number in
 // decimal on numeric display 2, right-aligned without leading zeros ("  42");
-// its last four digits above 9999. Everything else blank.
-LogicalBoardState addressState(uint16_t address, uint32_t buildNumber);
+// its last four digits above 9999. Numeric display 3 shows `display3`, blank
+// by default; the host puts its crystal start-up time there. Everything else
+// blank.
+LogicalBoardState addressState(uint16_t address, uint32_t buildNumber,
+                               const NumericSegments& display3 = NumericSegments{});
 
 // The slot test, then the address, each frame shown with board.show() at full
 // brightness and no blinking, so the board's own state is left alone.
 // Blocks for about 3 s.
-void showBootScreens(DisplayBoard& board, uint16_t address, uint32_t buildNumber);
+void showBootScreens(DisplayBoard& board, uint16_t address, uint32_t buildNumber,
+                     const NumericSegments& display3 = NumericSegments{});
 
 } // namespace Display

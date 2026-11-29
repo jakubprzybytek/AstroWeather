@@ -1,5 +1,6 @@
 #include <Display/Display.hpp>
 
+#include <Clock/HseStartup.hpp>
 #include <Debug/BuildInfo.hpp>
 #include <Display/BootScreens.hpp>
 #include <Display/DisplayI2cProtocol.hpp>
@@ -67,7 +68,12 @@ void Display::noteSubmitted(uint8_t position)
 
 void Display::runBootScreens()
 {
-    showBootScreens(local_, localAddress_, kFirmwareBuildNumber);
+    // Numeric display 3: the crystal's start-up time at this boot ("H2.45").
+    char text[8];
+    HseStartup::formatDisplay(HseStartup::microseconds(), text, sizeof(text));
+    NumericSegments crystal{};
+    NumericDisplay(crystal).setText(text);
+    showBootScreens(local_, localAddress_, kFirmwareBuildNumber, crystal);
     MutexGuard guard(submitMutex_);
     bootScreens_ = false;
     local_.submit();

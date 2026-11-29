@@ -2,6 +2,7 @@
 
 #include <Astro/AstroDataRefreshTask.hpp>
 #include <Clock/ClockTask.hpp>
+#include <Clock/HseStartup.hpp>
 #include <Console/ConsoleService.hpp>
 #include <Debug/LogService.hpp>
 #include <Debug/PulseLed.hpp>
@@ -70,6 +71,20 @@ namespace {
 // firmware holds SCL high from its ROM bootloader, which hung the host there.
 // Now the read fails after its timeout and the host boots on defaults.
 void startWithSettings() {
+  // Measured in main() before the clocks were set up (HseStartup.hpp). A late
+  // start is a warning, so the error log keeps it across resets.
+  {
+    const uint32_t us = HseStartup::microseconds();
+    char took[16];
+    HseStartup::formatText(us, took, sizeof(took));
+    if (HseStartup::late(us)) {
+      LogService::instance().logf(LogService::Level::Warn,
+                                  "Crystal started late: %s (the HAL gives up at 100 ms)", took);
+    } else {
+      LogService::instance().logf(LogService::Level::Info, "Crystal started in %s", took);
+    }
+  }
+
   // Before any task that reads the settings starts: load() takes no mutex.
   // Log the outcome rather than the values, since they include credentials.
   // A failed read is a warning, so the error log keeps it.

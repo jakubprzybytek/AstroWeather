@@ -36,7 +36,8 @@ LogicalBoardState slotTestState(uint8_t slot)
     return state;
 }
 
-LogicalBoardState addressState(uint16_t address, uint32_t buildNumber)
+LogicalBoardState addressState(uint16_t address, uint32_t buildNumber,
+                               const NumericSegments& display3)
 {
     const bool valid = address >= 0x01U && address <= 0xFFU;
     const uint8_t high = valid ? kHexGlyphs[(address >> 4U) & 0x0FU] : kGlyphMinus;
@@ -53,17 +54,19 @@ LogicalBoardState addressState(uint16_t address, uint32_t buildNumber)
             break;
         }
     }
+    state.numeric[2] = display3;
     return state;
 }
 
-void showBootScreens(DisplayBoard& board, uint16_t address, uint32_t buildNumber)
+void showBootScreens(DisplayBoard& board, uint16_t address, uint32_t buildNumber,
+                     const NumericSegments& display3)
 {
     const BoardAttributes plain{};
     for (uint8_t slot = 0U; slot < kSlotCount; ++slot) {
         board.show(slotTestState(slot), plain);
         osDelay(kSlotTestMs);
     }
-    board.show(addressState(address, buildNumber), plain);
+    board.show(addressState(address, buildNumber, display3), plain);
     osDelay(kBootAddressMs);
 }
 

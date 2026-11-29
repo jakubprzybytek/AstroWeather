@@ -127,6 +127,23 @@ void testBuildNumber()
            "the build number leaves the address alone");
 }
 
+void testDisplay3()
+{
+    const Display::NumericSegments h245{{0x76U, 0xDBU, 0x66U, 0x6DU, 0U}};
+    const LogicalBoardState state = Display::addressState(0x10U, 42U, h245);
+    expect(state.numeric[2].slots == h245.slots, "display 3 shows what it is given");
+    expect(state.numeric[0].slots == Display::addressState(0x10U, 42U).numeric[0].slots,
+           "display 3 leaves the address alone");
+    expect(state.numeric[1].slots == Display::addressState(0x10U, 42U).numeric[1].slots,
+           "display 3 leaves the build number alone");
+    expect(blankNumeric(state.numeric[3]), "display 4 stays blank");
+
+    RecordingBoard board;
+    Display::showBootScreens(board, 0x10U, 42U, h245);
+    expect(board.shown.back().state.numeric[2].slots == h245.slots,
+           "the sequence shows display 3 with the address");
+}
+
 void testSequence()
 {
     RecordingBoard board;
@@ -166,6 +183,7 @@ int main()
     testSlotTestCoversBoard();
     testAddress();
     testBuildNumber();
+    testDisplay3();
     testSequence();
     return Test::finish("BootScreens");
 }
