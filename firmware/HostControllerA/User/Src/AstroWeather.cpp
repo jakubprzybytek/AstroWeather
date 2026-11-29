@@ -11,6 +11,7 @@
 #include <Device/Eeprom24AA04.hpp>
 #include <Device/I2cBus.hpp>
 #include <Device/SCT2xxx.hpp>
+#include <Device/UsbFloodGuard.hpp>
 #include <Display/BootScreens.hpp>
 #include <Display/BufferedDisplayBoard.hpp>
 #include <Display/DisplayAddress.hpp>
@@ -182,6 +183,7 @@ void AstroWeather_Init() {
   // LED2: switch presses and USB CDC, I2C and ST67 SPI traffic; before the
   // USB device starts.
   activityLed().init();
+  UsbFloodGuard::start();
 
   LogService::instance().init();
   LogService::instance().start();

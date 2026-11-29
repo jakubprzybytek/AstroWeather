@@ -71,6 +71,25 @@ interrupts and the `USB_ISTR` flags they carried. The next boot after a reset
 logs them (`Before this reset: ...`) and `status` shows them (`last boot`).
 Every 4096th USB interrupt toggles LED_2, so a flood of them flickers it.
 
+### USB Interrupt Flood
+
+Plugged into a PC that is switched off, the USB peripheral raises its
+interrupt tens of thousands of times a second (seen 2026-11-29: LED_2
+flickering, with the boot stuck at "scheduler starting"). The USB interrupt
+has priority 1, above the HAL tick, the display refresh and every task, so
+the host hung: no boot screen, no heartbeat, no console, until the PC was
+switched on.
+
+`Device/UsbFloodGuard.hpp` counts USB interrupts between two HAL ticks (TIM1,
+priority 3, every millisecond). Normal traffic gives at most a few tens; more
+than 200 means the tick is being starved. The guard then switches the USB
+interrupt off in the NVIC and the host boots and runs without USB. A FreeRTOS
+timer clears the USB flags and switches it on again every second, so the
+console comes back within a second of the PC being switched on. The first
+pause logs a warning, `USB interrupt flood (<USB_ISTR flags>): USB paused,
+retrying every 1000 ms`, which the error log keeps; the end of a flood logs
+`USB interrupt flood over after <n> retries`.
+
 ### Init order
 
 `AstroWeather_Init()` first creates the timer of the `activityLed()`

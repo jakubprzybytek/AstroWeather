@@ -51,6 +51,9 @@ add_native_test(hse_startup_tests
 add_native_test(boot_progress_tests
     SOURCES BootProgressTests.cpp
 )
+add_native_test(usb_flood_guard_tests
+    SOURCES UsbFloodGuardTests.cpp
+)
 
 # Display sync
 add_native_test(sync_schedule_tests

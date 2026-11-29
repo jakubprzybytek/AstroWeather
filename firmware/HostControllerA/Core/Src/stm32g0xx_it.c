@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <Debug/BootProgress.hpp>
+#include <Device/UsbFloodGuard.hpp>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -133,6 +134,11 @@ void USB_UCPD1_2_IRQHandler(void)
   /* USER CODE BEGIN USB_UCPD1_2_IRQn 0 */
   /* Counts USB interrupts, to tell a flood (Debug/BootProgress.hpp). */
   BootProgress_UsbInterrupt(USB_DRD_FS->ISTR);
+  /* A flood (a switched-off PC on the cable) would starve everything below
+     priority 1: the guard switches the interrupt off (Device/UsbFloodGuard.hpp). */
+  if (UsbFloodGuard_Interrupt(USB_DRD_FS->ISTR) != 0) {
+    return;
+  }
   /* USER CODE END USB_UCPD1_2_IRQn 0 */
   HAL_PCD_IRQHandler(&hpcd_USB_DRD_FS);
   /* USER CODE BEGIN USB_UCPD1_2_IRQn 1 */

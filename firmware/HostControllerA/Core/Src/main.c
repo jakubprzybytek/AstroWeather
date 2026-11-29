@@ -26,6 +26,7 @@
 #include <AstroWeather.hpp>
 #include <Clock/HseStartup.hpp>
 #include <Debug/BootProgress.hpp>
+#include <Device/UsbFloodGuard.hpp>
 #include "task.h"
 #include "stm32g0xx_ll_crs.h"
 /* USER CODE END Includes */
@@ -805,7 +806,10 @@ void StartDefaultTask(void *argument)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
-
+  if (htim->Instance == TIM1)
+  {
+    UsbFloodGuard_Tick();
+  }
   /* USER CODE END Callback 0 */
   if (htim->Instance == TIM1)
   {
