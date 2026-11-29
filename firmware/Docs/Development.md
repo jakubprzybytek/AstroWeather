@@ -217,6 +217,25 @@ Resolve addresses from the ELF with `arm-none-eabi-nm` (`-C` for C++ names, `-S`
 for sizes). The DisplayController has no console yet; its counters are read
 this way ([Diagnostics](../DisplayController/Docs/Architecture.md#diagnostics)).
 
+### Option Bytes
+
+Flashing an image leaves the option bytes alone, so a new board needs them set
+once. Every board boots from main flash (`nBOOT_SEL=1`, `nBOOT0=1`, the
+factory values) and needs the brown-out reset on:
+
+| Board | Brown-out reset | Why |
+| --- | --- | --- |
+| Host (STM32G0B1) | `BOR_EN=1`, `BORR_LEV=3`, `BORF_LEV=3`: rising about 2.9 V, falling about 2.8 V | Without it the MCU starts at the power-on reset, about 1.7 V. Powered from a switched-off PC's USB port, whose standby 5 V rises slowly, the host stayed dead (no LEDs, no display) while the display boards started; with it on it waits in reset for a good supply. Set 2026-11-29. |
+| Display board (STM32G070) | `BOR_EN=1`, seen at `BORR_LEV=0`, `BORF_LEV=0` (about 2.1 / 2.0 V) on board `0x13` | Not yet checked on every display board. |
+
+```bash
+STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -ob displ | grep -E "BOR|nBOOT"
+STM32_Programmer_CLI -c port=SWD -ob BOR_EN=1 BORR_LEV=3 BORF_LEV=3   # host
+```
+
+Writing the option bytes resets the board. Check which board the ST-LINK is on
+first ([Which Board Is on the ST-LINK](#which-board-is-on-the-st-link)).
+
 ## Connecting over USB CDC
 
 The host board's USB connector is a CDC virtual COM port carrying the log and
