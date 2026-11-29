@@ -14,7 +14,9 @@
 // interval is six hours until the next refresh sets it.
 //
 // A slot is done when a refresh from any source succeeded at or after its
-// start. So only the time of the last success is kept, a slot missed while the
+// start, and one has succeeded since boot: the forecast is held in RAM, so
+// after a reset a refresh is due at once even though the last success, kept
+// in the RTC, covers the slot. So only the time of the last success is kept, a slot missed while the
 // board was off or offline is caught up once, and a manual refresh counts.
 // Failures are retried with a growing delay until the slot is done or the next
 // one starts.
@@ -68,7 +70,9 @@ struct Clock
 class Scheduler
 {
 public:
-    // A success remembered from before a reset.
+    // A success remembered from before a reset. It places the slots and the
+    // `status` line, but does not make the slot done: the forecast it fetched
+    // was lost with the reset.
     void restoreLastSuccess(uint32_t seconds)
     {
         hasSuccess_ = true;
@@ -83,12 +87,14 @@ public:
     {
         if (success && clock.timeSet) {
             hasSuccess_ = true;
+            succeededSinceBoot_ = true;
             lastSuccess_ = clock.now;
             failures_ = 0U;
             return;
         }
         if (success) {
             // Cannot happen: a success sets the clock. Treat it as done for now.
+            succeededSinceBoot_ = true;
             failures_ = 0U;
             return;
         }
@@ -103,7 +109,8 @@ public:
 
     bool due(const Clock& clock) const
     {
-        if (clock.timeSet && hasSuccess_ && lastSuccess_ >= slotStart(clock.now, interval_)) {
+        if (succeededSinceBoot_ && clock.timeSet && hasSuccess_ &&
+            lastSuccess_ >= slotStart(clock.now, interval_)) {
             // Also covers a clock stepped back to before the last success.
             return false;
         }
@@ -142,6 +149,7 @@ public:
 private:
     uint32_t interval_ = kSlotIntervalSeconds;
     bool hasSuccess_ = false;
+    bool succeededSinceBoot_ = false;  // restoreLastSuccess() leaves it false
     uint32_t lastSuccess_ = 0U;
     uint32_t failures_ = 0U;
     uint32_t retryAtTick_ = 0U;

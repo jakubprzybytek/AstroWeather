@@ -83,6 +83,31 @@ void testMissedSlotsAreCaughtUpOnce()
     expect(!scheduler.due(clock(at(23, 9, 2), 0U)), "one refresh covers all missed slots");
 }
 
+// The forecast is in RAM: after a reset inside a slot that the last success,
+// kept in the RTC, already covers, the host has nothing to show.
+void testResetInsideACoveredSlot()
+{
+    RefreshSchedule::Scheduler scheduler;
+    scheduler.restoreLastSuccess(at(23, 12, 41));
+    expect(scheduler.due(clock(at(23, 15, 33), 1000U)), "reset in a covered slot: due");
+    expect(scheduler.hasSuccess() && scheduler.lastSuccess() == at(23, 12, 41),
+           "the restored success is still reported");
+    scheduler.recordOutcome(clock(at(23, 15, 34), 60000U), true, true);
+    expect(!scheduler.due(clock(at(23, 15, 35), 120000U)), "the refresh after boot covers the slot");
+    expect(scheduler.due(clock(at(23, 18, 10), 3U * 3600000U)), "then the next slot as usual");
+
+    RefreshSchedule::Scheduler failing;
+    failing.restoreLastSuccess(at(23, 12, 41));
+    failing.recordOutcome(clock(at(23, 15, 34), 60000U), false, true);
+    expect(!failing.due(clock(at(23, 15, 35), 120000U)), "a failure after the reset backs off");
+    expect(failing.due(clock(at(23, 15, 36), 60000U + 2U * kMinuteMs)), "and is retried");
+
+    RefreshSchedule::Scheduler noWifi;
+    noWifi.restoreLastSuccess(at(23, 12, 41));
+    noWifi.recordOutcome(clock(at(23, 15, 34), 60000U), false, false);
+    expect(!noWifi.due(clock(at(23, 17, 0), 5400000U)), "no credentials: waits for the next slot");
+}
+
 void testFailuresBackOff()
 {
     RefreshSchedule::Scheduler scheduler;
@@ -189,6 +214,7 @@ int main()
     testSuccessCoversItsSlot();
     testManualRefreshCountsForTheSlot();
     testMissedSlotsAreCaughtUpOnce();
+    testResetInsideACoveredSlot();
     testFailuresBackOff();
     testNextSlotEndsTheBackoff();
     testTickWraps();
