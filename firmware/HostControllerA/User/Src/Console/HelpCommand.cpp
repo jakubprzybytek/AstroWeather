@@ -47,6 +47,7 @@ const Command kStatus[] = {
      "uptime     d hh:mm:ss since boot (wraps after about 49 days)\n"
      "crystal    how long the 24 MHz crystal took to start at boot; LATE\n"
      "           from 100 ms, where the HAL alone gives up\n"
+     "last boot  the boot before the last reset: stage reached, USB interrupts\n"
      "heap       FreeRTOS heap free now and the lowest since boot\n"
      "stats      whether the 5 s statistics are on\n"
      "eeprom     whether the settings EEPROM answers at 0x50\n"

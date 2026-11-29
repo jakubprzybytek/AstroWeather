@@ -22,6 +22,7 @@
 #include "stm32g0xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <Debug/BootProgress.hpp>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -130,7 +131,8 @@ void EXTI4_15_IRQHandler(void)
 void USB_UCPD1_2_IRQHandler(void)
 {
   /* USER CODE BEGIN USB_UCPD1_2_IRQn 0 */
-
+  /* Counts USB interrupts, to tell a flood (Debug/BootProgress.hpp). */
+  BootProgress_UsbInterrupt(USB_DRD_FS->ISTR);
   /* USER CODE END USB_UCPD1_2_IRQn 0 */
   HAL_PCD_IRQHandler(&hpcd_USB_DRD_FS);
   /* USER CODE BEGIN USB_UCPD1_2_IRQn 1 */

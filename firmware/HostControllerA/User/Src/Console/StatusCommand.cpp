@@ -2,6 +2,7 @@
 
 #include <Console/PacedOutput.hpp>
 
+#include <Debug/BootProgress.hpp>
 #include <Debug/FirmwareInfo.hpp>
 #include <Debug/LogService.hpp>
 #include <Device/Eeprom24AA04.hpp>
@@ -26,7 +27,7 @@
 namespace Console {
 namespace {
 
-// The reply, 15 lines after "OK status", is paced so it cannot fill the
+// The reply, 16 lines after "OK status", is paced so it cannot fill the
 // 16-line log queue with lines other tasks log meanwhile (PacedOutput.hpp).
 // Reset at the start of every 'status'.
 PacedOutput reply;
@@ -345,6 +346,17 @@ CommandResult handleStatusCommand(const char* command, Display::Display* display
         HseStartup::formatText(us, took, sizeof(took));
         line("crystal    started in %s at boot%s", took,
              HseStartup::late(us) ? ", LATE: the HAL gives up at 100 ms" : "");
+    }
+    {
+        BootProgress::Record before = {};
+        if (BootProgress::previous(before)) {
+            char flags[48];
+            BootProgress::formatUsbFlags(before.usbFlags, flags, sizeof(flags));
+            line("last boot  reached %s, %lu USB interrupts (%s)", BootProgress::stageName(before.stage),
+                 static_cast<unsigned long>(before.usbInterrupts), flags);
+        } else {
+            line("last boot  no record: power was off");
+        }
     }
     line("heap       %lu B free, %lu B lowest since boot",
          static_cast<unsigned long>(xPortGetFreeHeapSize()),

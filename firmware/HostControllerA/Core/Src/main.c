@@ -106,6 +106,7 @@ int main(void)
   /* USER CODE BEGIN 1 */
   /* Boot stages on the LEDs, for a board that hangs before the heartbeat
      (Debug/BootProgress.hpp). */
+  BootProgress_TakePrevious();
   BootProgress_Mark(BootProgress_MainEntered);
   /* USER CODE END 1 */
 

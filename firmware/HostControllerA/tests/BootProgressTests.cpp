@@ -4,6 +4,8 @@
 
 #include <Expect.hpp>
 
+#include <cstring>
+
 namespace {
 
 using Test::expect;
@@ -35,11 +37,40 @@ void testStagesDiffer()
     }
 }
 
+void expectFlags(uint32_t flags, const char* expected)
+{
+    char text[48];
+    BootProgress::formatUsbFlags(flags, text, sizeof(text));
+    expect(std::strcmp(text, expected) == 0, expected);
+}
+
+void testUsbFlags()
+{
+    expectFlags(0U, "none");
+    expectFlags(0x0400U, "RESET");
+    expectFlags(0x0C00U, "SUSP RESET");
+    expectFlags(0xFF80U, "CTR PMAOVR ERR WKUP SUSP RESET SOF ESOF L1REQ");
+    expectFlags(0x001FU, "none"); // endpoint number and direction, not flags
+
+    char small[8];
+    BootProgress::formatUsbFlags(0xFF80U, small, sizeof(small));
+    expect(std::strcmp(small, "CTR") == 0, "a short buffer keeps the whole names that fit");
+}
+
+void testStageNames()
+{
+    expect(std::strcmp(BootProgress::stageName(BootProgress_SchedulerStarting), "scheduler started") == 0,
+           "stage 3 name");
+    expect(std::strcmp(BootProgress::stageName(9U), "unknown") == 0, "an unknown stage");
+}
+
 } // namespace
 
 int main()
 {
     testPatterns();
     testStagesDiffer();
+    testUsbFlags();
+    testStageNames();
     return Test::finish("BootProgress");
 }

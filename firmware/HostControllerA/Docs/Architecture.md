@@ -66,6 +66,11 @@ sections. Once the tasks run, LED_1 is the heartbeat and LED_2 the activity
 pulse. A crystal still not started after 100 ms blinks both together at 5 Hz
 instead ([RTC.md](RTC.md#crystal-start-up)).
 
+The stage is also kept in retained RAM (`.noinit`), with a count of the USB
+interrupts and the `USB_ISTR` flags they carried. The next boot after a reset
+logs them (`Before this reset: ...`) and `status` shows them (`last boot`).
+Every 4096th USB interrupt toggles LED_2, so a flood of them flickers it.
+
 ### Init order
 
 `AstroWeather_Init()` first creates the timer of the `activityLed()`

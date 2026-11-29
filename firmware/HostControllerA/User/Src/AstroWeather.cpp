@@ -4,6 +4,7 @@
 #include <Clock/ClockTask.hpp>
 #include <Clock/HseStartup.hpp>
 #include <Console/ConsoleService.hpp>
+#include <Debug/BootProgress.hpp>
 #include <Debug/LogService.hpp>
 #include <Debug/PulseLed.hpp>
 #include <Device/HsiTrim.hpp>
@@ -82,6 +83,24 @@ void startWithSettings() {
                                   "Crystal started late: %s (the HAL gives up at 100 ms)", took);
     } else {
       LogService::instance().logf(LogService::Level::Info, "Crystal started in %s", took);
+    }
+  }
+
+  // How far the boot before the last reset got, and how many USB interrupts
+  // it took: a host that hung with both LEDs lit shows here whether USB
+  // was flooding it (Debug/BootProgress.hpp).
+  {
+    BootProgress::Record before = {};
+    if (BootProgress::previous(before)) {
+      char flags[48];
+      BootProgress::formatUsbFlags(before.usbFlags, flags, sizeof(flags));
+      LogService::instance().logf(LogService::Level::Info,
+                                  "Before this reset: boot stage %s, %lu USB interrupts (%s)",
+                                  BootProgress::stageName(before.stage),
+                                  static_cast<unsigned long>(before.usbInterrupts), flags);
+    } else {
+      LogService::instance().logf(LogService::Level::Info,
+                                  "Before this reset: no record (power was off)");
     }
   }
 

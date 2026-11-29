@@ -321,13 +321,14 @@ come from the same place. Replies are paced; see [Burst size](#burst-size).
 
 ### status
 
-A one-screen summary, 16 lines on the HostController:
+A one-screen summary, 17 lines on the HostController:
 
 ```text
 OK status
 firmware   HostController, build 42, built 2026-09-23 10:12:40
 uptime     0d 00:03:11
 crystal    started in 0.849 ms at boot
+last boot  reached scheduler started, 45333 USB interrupts (CTR WKUP SUSP RESET SOF ESOF)
 heap       24752 B free, 19352 B lowest since boot
 stats      off
 eeprom     answering at 0x50, 512 bytes
@@ -347,6 +348,7 @@ remote     0x10 host 0x11 no 0x12 no 0x13 no 0x14 no
 | `firmware` | Variant, build number (`BUILD_NUMBER`) and build time. |
 | `uptime` | `d hh:mm:ss` from the RTOS tick, which wraps after about 49 days. |
 | `crystal` **HC** | How long the 24 MHz crystal took to start at this boot, to the microsecond; `, LATE: the HAL gives up at 100 ms` is appended from 100 ms on. See [RTC.md](RTC.md#crystal-start-up). |
+| `last boot` **HC** | The boot before the last reset, from retained RAM: the last [boot stage](Architecture.md#boot-progress-leds) it reached and the USB interrupts it took, with the `USB_ISTR` flags seen. The flags are every `USB_ISTR` flag that was set, enabled or not. Normal USB traffic gives several hundred a second (45 000 in about 70 s, measured on build 26); a flood that starves the tasks would run to millions within a minute. `no record: power was off` after a power loss. |
 | `heap` | Free FreeRTOS heap now and the lowest it has been. |
 | `stats` | `on, every 5 s` or `off`. |
 | `eeprom` | Probed now: `answering at 0x50, 512 bytes` or `NOT ANSWERING at 0x50`. `not present in this variant` when there is no EEPROM; the `settings` and `wifi` lines are then left out. |
