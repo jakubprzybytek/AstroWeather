@@ -47,6 +47,25 @@ expire. Everything that needs the settings EEPROM runs later, in
 `main()`; their `Mutex` members create their FreeRTOS mutexes from static
 storage at that point.
 
+### Boot Progress LEDs
+
+`main()` shows each boot stage on the two LEDs (`Debug/BootProgress.hpp`), so
+a board that hangs before the display boot screen shows where it stopped. The
+LEDs keep the last stage reached:
+
+| LED_1 | LED_2 | Hung in |
+|---|---|---|
+| off | off | the start-up code before `main()` (`SystemInit()`, static constructors) |
+| off | on | `HAL_Init()`, the crystal start, `SystemClock_Config()` |
+| on | off | `MX_*_Init()`, `osKernelInitialize()`, `AstroWeather_Init()` |
+| on | on | `osKernelStart()`, or the tasks before the heartbeat |
+
+The marks are in the `1`, `SysInit`, `MX_GPIO_Init_2` (which shows the stage
+again after `MX_GPIO_Init()` drives both LEDs low) and `RTOS_EVENTS` user
+sections. Once the tasks run, LED_1 is the heartbeat and LED_2 the activity
+pulse. A crystal still not started after 100 ms blinks both together at 5 Hz
+instead ([RTC.md](RTC.md#crystal-start-up)).
+
 ### Init order
 
 `AstroWeather_Init()` first creates the timer of the `activityLed()`

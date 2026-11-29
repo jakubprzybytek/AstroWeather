@@ -48,6 +48,9 @@ add_native_test(clock_sync_tests
 add_native_test(hse_startup_tests
     SOURCES HseStartupTests.cpp
 )
+add_native_test(boot_progress_tests
+    SOURCES BootProgressTests.cpp
+)
 
 # Display sync
 add_native_test(sync_schedule_tests

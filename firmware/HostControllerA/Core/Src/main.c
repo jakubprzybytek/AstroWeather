@@ -25,6 +25,7 @@
 /* USER CODE BEGIN Includes */
 #include <AstroWeather.hpp>
 #include <Clock/HseStartup.hpp>
+#include <Debug/BootProgress.hpp>
 #include "task.h"
 #include "stm32g0xx_ll_crs.h"
 /* USER CODE END Includes */
@@ -103,7 +104,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  /* Boot stages on the LEDs, for a board that hangs before the heartbeat
+     (Debug/BootProgress.hpp). */
+  BootProgress_Mark(BootProgress_MainEntered);
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -129,6 +132,7 @@ int main(void)
   LL_CRS_DisableAutoTrimming();
   LL_CRS_SetHSI48SmoothTrimming(LL_CRS_HSI48CALIBRATION_DEFAULT);
   LL_CRS_EnableAutoTrimming();
+  BootProgress_Mark(BootProgress_ClockReady);
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -173,7 +177,7 @@ int main(void)
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
-  /* add events, ... */
+  BootProgress_Mark(BootProgress_SchedulerStarting);
   /* USER CODE END RTOS_EVENTS */
 
   /* Start scheduler */
@@ -749,7 +753,8 @@ static void MX_GPIO_Init(void)
   HAL_NVIC_EnableIRQ(EXTI4_15_IRQn);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
-
+  /* The LED pins were just driven low: show the boot stage again. */
+  BootProgress_Restore();
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
