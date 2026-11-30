@@ -160,9 +160,6 @@ extern "C" void BootProgress_UsbInterrupt(uint32_t istr)
     const uint32_t count = record.usbInterrupts + 1U;
     record.usbInterrupts = count;
     record.usbFlags = record.usbFlags | (istr & 0xFF80U);
-    if ((count & BootProgress::kFloodToggleMask) == 0U) {
-        LED_2_GPIO_Port->ODR ^= LED_2_Pin;
-    }
 }
 
 namespace BootProgress {

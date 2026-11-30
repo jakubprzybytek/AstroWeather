@@ -7,6 +7,8 @@
 #include "main.h"
 #include "timers.h"
 
+extern PCD_HandleTypeDef hpcd_USB_DRD_FS;
+
 namespace {
 
 UsbFloodGuard::Detector detector;
@@ -33,8 +35,11 @@ StaticTimer_t timerBuffer;
 
 void resume()
 {
-    // Writing 0 clears the clear-only ISTR flags; CTR clears per endpoint.
-    USB_DRD_FS->ISTR = 0U;
+    // Clears only the noise of the flood: a 0 clears a flag, a 1 leaves it.
+    // A bus reset, suspend or wake-up that came during the pause stays
+    // pending for the HAL; clearing the reset lost the PC's enumeration
+    // (2026-11-30: DADDR stayed 0 and the PC gave up on the device).
+    USB_DRD_FS->ISTR = ~(USB_ISTR_ERR | USB_ISTR_PMAOVR | USB_ISTR_SOF | USB_ISTR_ESOF);
     NVIC_ClearPendingIRQ(USB_UCPD1_2_IRQn);
     paused = false;
     NVIC_EnableIRQ(USB_UCPD1_2_IRQn);
@@ -134,8 +139,14 @@ void report()
     }
     if (over) {
         BootProgress::formatUsbFlags(oFlags, flags, sizeof(flags));
-        LogService::instance().logf(LogService::Level::Info, "USB interrupt flood over after %lu retries (%s)",
+        LogService::instance().logf(LogService::Level::Info,
+                                    "USB interrupt flood over after %lu retries (%s): reconnecting",
                                     static_cast<unsigned long>(oRetries), flags);
+        // Off the bus and back, so the PC enumerates the device afresh even
+        // if its reset came while USB was paused.
+        (void)HAL_PCD_DevDisconnect(&hpcd_USB_DRD_FS);
+        osDelay(kReconnectMs);
+        (void)HAL_PCD_DevConnect(&hpcd_USB_DRD_FS);
     }
 }
 

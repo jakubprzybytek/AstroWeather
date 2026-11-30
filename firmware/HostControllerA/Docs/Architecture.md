@@ -69,7 +69,9 @@ instead ([RTC.md](RTC.md#crystal-start-up)).
 The stage is also kept in retained RAM (`.noinit`), with a count of the USB
 interrupts and the `USB_ISTR` flags they carried. The next boot after a reset
 logs them (`Before this reset: ...`) and `status` shows them (`last boot`).
-Every 4096th USB interrupt toggles LED_2, so a flood of them flickers it.
+Until 2026-11-30 every 4096th USB interrupt also toggled LED_2, which is how
+the flood was found; it was dropped because with the PC on the 1 kHz
+start-of-frame interrupts toggled it every 3 s.
 
 The four places that used to halt silently now blink a code instead: both
 LEDs flash N times (200 ms on, 200 ms off), then stay off 1.5 s, over and
@@ -106,7 +108,12 @@ timer clears the USB flags and switches it on again every second, so the
 console comes back within a second of the PC being switched on. The first
 pause logs a warning, `USB interrupt flood (<USB_ISTR flags>): USB paused,
 retrying every 1000 ms`, which the error log keeps; the end of a flood logs
-`USB interrupt flood over after <n> retries`. The timer only hands these over:
+`USB interrupt flood over after <n> retries (<flags>): reconnecting`. When
+USB is switched back on, only the flood's noise flags (`ERR`, `PMAOVR`, `SOF`,
+`ESOF`) are cleared: a bus reset from the PC that came during a pause must
+stay pending, or the device is never addressed and the PC gives up on it.
+When the flood ends, the device also goes off the bus for 20 ms (the D+
+pull-up off) and back, so the PC enumerates it afresh. The timer only hands these over:
 `MainLoopTask` logs them (`kEventUsbFlood`), because `logf()` needs about 1 KB
 of stack, all the FreeRTOS timer task has. The first version logged from the
 timer and overflowed it (4 flashes, `Tmr Svc`, 2026-11-30). The floods seen

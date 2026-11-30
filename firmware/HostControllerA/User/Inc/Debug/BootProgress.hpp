@@ -16,8 +16,7 @@
 //
 // The stage and a count of USB interrupts are also kept in retained RAM
 // (.noinit), so the boot after a reset can log how far the one before got
-// and whether USB interrupts were flooding it. Every 4096th USB interrupt
-// toggles LED_2: a flood flickers it, normal traffic does not.
+// and whether USB interrupts were flooding it.
 
 #ifdef __cplusplus
 #include <cstddef>
@@ -83,7 +82,6 @@ namespace BootProgress {
 
 // Changed with the Record layout, so an older layout reads as no record.
 constexpr uint32_t kMagic = 0x424F4F32U; // "BOO2"
-constexpr uint32_t kFloodToggleMask = 0x0FFFU;
 
 struct Record {
     uint32_t magic;

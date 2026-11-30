@@ -36,12 +36,16 @@ namespace UsbFloodGuard {
 
 constexpr uint32_t kMaxPerTick = 200U;
 constexpr uint32_t kRetryMs = 1000U;
+// How long the device stays off the bus when a flood ends.
+constexpr uint32_t kReconnectMs = 20U;
 
 // Before the scheduler starts: creates the retry timer. reportFlag is set on
 // reportTo when there is something to log; that task then calls report().
 void start(osThreadId_t reportTo, uint32_t reportFlag);
 
-// Logs the start or the end of a flood. From the task given to start().
+// Logs the start or the end of a flood; at the end, also takes the device
+// off the bus for kReconnectMs, so the PC enumerates it again. From the task
+// given to start().
 void report();
 
 // The counting, without the hardware.
