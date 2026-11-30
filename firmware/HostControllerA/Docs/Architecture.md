@@ -102,12 +102,16 @@ switched on.
 
 `Device/UsbFloodGuard.hpp` counts USB interrupts between two HAL ticks (TIM1,
 priority 3, every millisecond). Normal traffic gives at most a few tens; more
-than 200 means the tick is being starved. The guard then switches the USB
+than 100 means the tick is being starved. The guard then switches the USB
 interrupt off in the NVIC and the host boots and runs without USB. A FreeRTOS
-timer clears the USB flags and switches it on again every second, so the
-console comes back within a second of the PC being switched on. The first
-pause logs a warning, `USB interrupt flood (<USB_ISTR flags>): USB paused,
-retrying every 1000 ms`, which the error log keeps; the end of a flood logs
+timer switches it on again after 1, 2 and 4 s and then every 8 s, so the
+console comes back within about 8 s of the PC being switched on. Each retry
+lets one burst of up to 100 interrupts through before the guard trips again,
+and that burst holds up the display refresh and the ST67 SPI: at one retry a
+second with 200 interrupts it showed as a dim flash of the displays every
+few seconds (2026-11-30), hence the backoff. The first pause logs a warning,
+`USB interrupt flood (<USB_ISTR flags>): USB paused, retrying after up to
+8 s`, which the error log keeps; the end of a flood logs
 `USB interrupt flood over after <n> retries (<flags>): reconnecting`. When
 USB is switched back on, only the flood's noise flags (`ERR`, `PMAOVR`, `SOF`,
 `ESOF`) are cleared: a bus reset from the PC that came during a pause must

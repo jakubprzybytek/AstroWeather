@@ -31,11 +31,30 @@ void testFloodTrips()
     expect(!detector.interrupt(), "the tick starts a new count");
 }
 
+// The periods at which retries happen, from the first pause on.
+void testBackoff()
+{
+    UsbFloodGuard::Backoff backoff;
+    const bool expected[] = {
+        true,                                          // 1
+        false, true,                                   // 3
+        false, false, false, true,                     // 7
+        false, false, false, false, false, false, false, true, // 15
+        false, false, false, false, false, false, false, true, // 23: stays at 8
+    };
+    for (bool retry : expected) {
+        expect(backoff.second() == retry, "retry after 1, 2, 4, 8, 8 periods");
+    }
+    backoff.reset();
+    expect(backoff.second(), "after a reset, the next period retries");
+}
+
 } // namespace
 
 int main()
 {
     testNormalTrafficPasses();
     testFloodTrips();
+    testBackoff();
     return Test::finish("UsbFloodGuard");
 }

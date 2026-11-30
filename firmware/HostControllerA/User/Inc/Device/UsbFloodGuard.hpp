@@ -9,7 +9,10 @@
 // USB interrupts between two HAL ticks (TIM1, priority 3, every 1 ms):
 // normal traffic gives at most a few tens, a flood starves the tick. Past
 // kMaxPerTick the USB interrupt is switched off; a timer switches it on again
-// every kRetryMs, so USB comes back once the PC is on. The first pause and
+// after 1, 2, 4 and then every 8 s (Backoff), so USB comes back within about
+// 8 s of the PC being switched on. Each retry lets one burst of kMaxPerTick
+// interrupts through, which holds up the display refresh (a dim flash) and
+// the ST67 SPI: hence few and short. The first pause and
 // the end of a flood are logged by report(), from a task with the stack for
 // it: the timer task's is too small. See Docs/Architecture.md#usb-interrupt-flood.
 
@@ -34,8 +37,12 @@ void UsbFloodGuard_Tick(void);
 
 namespace UsbFloodGuard {
 
-constexpr uint32_t kMaxPerTick = 200U;
+// Normal traffic: a start-of-frame and up to about 19 packets a millisecond,
+// over a window the display interrupt can stretch to about 2 ms.
+constexpr uint32_t kMaxPerTick = 100U;
+// The timer's period; the retries are whole multiples of it.
 constexpr uint32_t kRetryMs = 1000U;
+constexpr uint32_t kMaxRetryPeriods = 8U;
 // How long the device stays off the bus when a flood ends.
 constexpr uint32_t kReconnectMs = 20U;
 
@@ -47,6 +54,33 @@ void start(osThreadId_t reportTo, uint32_t reportFlag);
 // off the bus for kReconnectMs, so the PC enumerates it again. From the task
 // given to start().
 void report();
+
+// When to retry while paused, in timer periods: after 1, 2, 4, 8, 8, ...
+class Backoff {
+public:
+    // Called once a period while paused; true when it is time to retry.
+    bool second()
+    {
+        ++waited_;
+        if (waited_ < wait_) {
+            return false;
+        }
+        waited_ = 0U;
+        wait_ = (wait_ * 2U > kMaxRetryPeriods) ? kMaxRetryPeriods : wait_ * 2U;
+        return true;
+    }
+
+    // The flood is over: start again from one period.
+    void reset()
+    {
+        wait_ = 1U;
+        waited_ = 0U;
+    }
+
+private:
+    uint32_t wait_ = 1U;
+    uint32_t waited_ = 0U;
+};
 
 // The counting, without the hardware.
 class Detector {

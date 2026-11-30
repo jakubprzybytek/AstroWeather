@@ -17,6 +17,7 @@ volatile uint32_t floodFlags = 0U; // USB_ISTR flags of the floods, ORed
 volatile bool paused = false;
 
 // Timer task only.
+UsbFloodGuard::Backoff backoff;
 bool reported = false;
 uint32_t retries = 0U;
 bool pausedSinceLastCheck = false;
@@ -67,8 +68,10 @@ void onTimer(TimerHandle_t)
             reported = true;
             notifyReporter();
         }
-        ++retries;
-        resume();
+        if (backoff.second()) {
+            ++retries;
+            resume();
+        }
         return;
     }
     if (reported && !pausedSinceLastCheck) {
@@ -80,6 +83,7 @@ void onTimer(TimerHandle_t)
         reported = false;
         retries = 0U;
         floodFlags = 0U;
+        backoff.reset();
         notifyReporter();
     }
     pausedSinceLastCheck = false;
@@ -134,8 +138,8 @@ void report()
     if (start) {
         BootProgress::formatUsbFlags(sFlags, flags, sizeof(flags));
         LogService::instance().logf(LogService::Level::Warn,
-                                    "USB interrupt flood (%s): USB paused, retrying every %lu ms", flags,
-                                    static_cast<unsigned long>(kRetryMs));
+                                    "USB interrupt flood (%s): USB paused, retrying after up to %lu s", flags,
+                                    static_cast<unsigned long>(kMaxRetryPeriods * kRetryMs / 1000U));
     }
     if (over) {
         BootProgress::formatUsbFlags(oFlags, flags, sizeof(flags));
