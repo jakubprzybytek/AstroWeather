@@ -225,7 +225,7 @@ factory values) and needs the brown-out reset on:
 
 | Board | Brown-out reset | Why |
 | --- | --- | --- |
-| Host (STM32G0B1) | `BOR_EN=1`, `BORR_LEV=3`, `BORF_LEV=3`: rising about 2.9 V, falling about 2.8 V | Without it the MCU starts at the power-on reset, about 1.7 V. Powered from a switched-off PC's USB port, whose standby 5 V rises slowly, the host stayed dead (no LEDs, no display) while the display boards started; with it on it waits in reset for a good supply. Set 2026-11-29; whether it cures the switched-off-PC case is still to be tested. |
+| Host (STM32G0B1) | `BOR_EN=1`, `BORR_LEV=3`, `BORF_LEV=3`: rising about 2.9 V, falling about 2.8 V | Without it the MCU starts at the power-on reset, about 1.7 V; with it on it waits in reset until the supply is good. Set 2026-11-29 while chasing a host that stayed dead when powered from a switched-off PC's USB port. It did not cure that: the cause was a flood of USB interrupts from the PC's undriven data lines, now handled in firmware ([USB Interrupt Flood](../HostControllerA/Docs/Architecture.md#usb-interrupt-flood)). Left on, as it does no harm. |
 | Display board (STM32G070) | `BOR_EN=1`, seen at `BORR_LEV=0`, `BORF_LEV=0` (about 2.1 / 2.0 V) on board `0x13` | Not yet checked on every display board. |
 
 ```bash
