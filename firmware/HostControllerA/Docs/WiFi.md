@@ -532,6 +532,17 @@ The bench record, with dates and figures, is in
 - **HTTP error paths untested at runtime:** DNS failure, connection refused,
   timeouts, malformed, truncated, oversized and chunked responses, loss of the
   network mid-transfer.
+- **Module stuck after a power-up from a switched-off PC.** Once
+  (2026-11-30, build 37), every fetch of a boot failed in the HTTPS connect:
+  the first as `timeout` after 22 s, the next five as `connect` after about
+  2.7 s, over 48 minutes, while Wi-Fi joined each time. An MCU reset, which
+  restarts the module, made the next fetch succeed; the server and its
+  certificate were fine. Three more power-ups from the same supply fetched
+  normally, so it is not a cold start as such. The suspect is the USB
+  interrupt bursts of that build, which held up the SPI to the module once a
+  second ([USB Interrupt Flood](Architecture.md#usb-interrupt-flood)); the
+  weak standby supply under TX current is the other. If it happens again,
+  read `errors` before any reset.
 - **Small heap retentions.** A cycle that fails in the TLS connect keeps 32 B
   of heap for good, and every `stop()`/re-initialisation keeps about 240 to
   270 B. Successful cycles keep nothing. Not located in the driver yet.

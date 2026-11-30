@@ -338,7 +338,13 @@ reset loop.
 
 A handler is spinning with interrupts off: `Error_Handler`,
 `HardFault_Handler`, `vApplicationStackOverflowHook` or a FreeRTOS
-`configASSERT`. The core registers say which:
+`configASSERT`. On the host each of them blinks its code on both LEDs (1 hard
+fault, 2 `Error_Handler`, 3 assert, 4 stack overflow) and records where it
+stopped in retained RAM. If the board keeps power through a reset, `status`
+shows it afterwards under `last boot`, and the error log keeps it as a
+warning ([Boot Progress LEDs](../HostControllerA/Docs/Architecture.md#boot-progress-leds)).
+Before resetting, the board can also be read as it stands. The core registers
+say which handler it is in:
 
 ```bash
 STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -coreReg
@@ -352,6 +358,11 @@ arm-none-eabi-addr2line -e build/Debug/HostControllerA.elf -f -a <PC> <LR>
 - The stack overflow hook keeps the task's name: resolve
   `g_stackOverflowTaskName` with `arm-none-eabi-nm`, read the pointer with
   `-r32`, then the string with `-r8 <pointer> 0x10`.
+- The retained boot record is `(anonymous namespace)::record` in
+  `arm-none-eabi-nm -C` (the start of `.noinit`, `0x20022C00`): magic `BOO2`,
+  stage, USB interrupt count, USB flags, halt code, halt address, task name.
+- The size argument of `-r32`/`-r8` is in bytes, not words: `-r32 <address> 24`
+  reads six words.
 - Log lines queued but never sent are still in RAM: `arm-none-eabi-nm -C`
   gives the address and size of `LogService::instance()::service`; dump it
   with `-r8` and look for text. Warnings and errors are also kept in the
@@ -360,8 +371,24 @@ arm-none-eabi-addr2line -e build/Debug/HostControllerA.elf -f -a <PC> <LR>
 
 ### Recover the port
 
+If the tick runs but the port is gone, check whether the PC ever gave the
+device an address: `DADDR` (`0x40005C4C`) reads `0x80` plus the address once
+enumerated, and `0` if the device never saw the PC's bus reset. `FNR`
+(`0x40005C48`) with bit 13 (`LCK`) set means the PC is sending frames.
+
 In order of escalation:
 
+0. **Reconnect without a reset**, keeping the running firmware, its uptime
+   and its RAM log: take the D+ pull-up off and put it back (`BCDR.DPPU`), and
+   the PC enumerates the device afresh.
+
+   ```bash
+   STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -w32 0x40005C58 0x00000000
+   STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -w32 0x40005C58 0x00008000
+   ```
+
+   This brought the console back on 2026-11-30, 47 minutes into a run whose
+   enumeration had been lost, so its log could still be read.
 1. **Hardware reset**, usually enough:
    `STM32_Programmer_CLI -c port=SWD mode=HOTPLUG -hardRst`.
 2. **Unplug and reconnect the USB cable.** This also cuts power, so the RTC
