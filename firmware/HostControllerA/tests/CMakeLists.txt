@@ -53,6 +53,7 @@ add_native_test(boot_progress_tests
 )
 add_native_test(usb_flood_guard_tests
     SOURCES UsbFloodGuardTests.cpp
+    STUBS
 )
 
 # Display sync

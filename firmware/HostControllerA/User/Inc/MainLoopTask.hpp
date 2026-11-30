@@ -24,6 +24,8 @@ public:
 
     static constexpr uint32_t kEventSwitch1 = 1U << 0;
     static constexpr uint32_t kEventSwitch2 = 1U << 1;
+    // Device/UsbFloodGuard.hpp has a flood to log.
+    static constexpr uint32_t kEventUsbFlood = 1U << 2;
 
     // `settings` may be null; switch 2 then changes brightness without saving it.
     // `display` may be null; the boot screens are then skipped.

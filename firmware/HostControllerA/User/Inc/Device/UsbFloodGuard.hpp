@@ -10,10 +10,13 @@
 // normal traffic gives at most a few tens, a flood starves the tick. Past
 // kMaxPerTick the USB interrupt is switched off; a timer switches it on again
 // every kRetryMs, so USB comes back once the PC is on. The first pause and
-// the end of a flood are logged. See Docs/Architecture.md#usb-interrupt-flood.
+// the end of a flood are logged by report(), from a task with the stack for
+// it: the timer task's is too small. See Docs/Architecture.md#usb-interrupt-flood.
 
 #ifdef __cplusplus
 #include <cstdint>
+
+#include "cmsis_os2.h"
 extern "C" {
 #else
 #include <stdint.h>
@@ -34,8 +37,12 @@ namespace UsbFloodGuard {
 constexpr uint32_t kMaxPerTick = 200U;
 constexpr uint32_t kRetryMs = 1000U;
 
-// Before the scheduler starts: creates the retry timer.
-void start();
+// Before the scheduler starts: creates the retry timer. reportFlag is set on
+// reportTo when there is something to log; that task then calls report().
+void start(osThreadId_t reportTo, uint32_t reportFlag);
+
+// Logs the start or the end of a flood. From the task given to start().
+void report();
 
 // The counting, without the hardware.
 class Detector {

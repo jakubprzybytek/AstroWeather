@@ -106,7 +106,11 @@ timer clears the USB flags and switches it on again every second, so the
 console comes back within a second of the PC being switched on. The first
 pause logs a warning, `USB interrupt flood (<USB_ISTR flags>): USB paused,
 retrying every 1000 ms`, which the error log keeps; the end of a flood logs
-`USB interrupt flood over after <n> retries`.
+`USB interrupt flood over after <n> retries`. The timer only hands these over:
+`MainLoopTask` logs them (`kEventUsbFlood`), because `logf()` needs about 1 KB
+of stack, all the FreeRTOS timer task has. The first version logged from the
+timer and overflowed it (4 flashes, `Tmr Svc`, 2026-11-30). The floods seen
+so far carry `ERR` only: bus errors from the undriven data lines.
 
 ### Init order
 

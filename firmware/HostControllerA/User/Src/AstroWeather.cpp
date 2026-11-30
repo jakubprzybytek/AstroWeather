@@ -186,7 +186,6 @@ void AstroWeather_Init() {
   // LED2: switch presses and USB CDC, I2C and ST67 SPI traffic; before the
   // USB device starts.
   activityLed().init();
-  UsbFloodGuard::start();
 
   LogService::instance().init();
   LogService::instance().start();
@@ -207,6 +206,9 @@ void AstroWeather_Init() {
 
   MainLoopTask::instance().init(activityLed(), &settingsStore, &display, &startWithSettings);
   MainLoopTask::instance().start();
+  // The flood guard logs from MainLoopTask: the timer task's stack is too
+  // small for logf().
+  UsbFloodGuard::start(MainLoopTask::instance().getHandle(), MainLoopTask::kEventUsbFlood);
   Utils::SwitchInput::instance().attach(
       MainLoopTask::instance().getHandle(), MainLoopTask::kEventSwitch1,
       MainLoopTask::kEventSwitch2);

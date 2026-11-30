@@ -6,6 +6,7 @@
 #include <Debug/LogService.hpp>
 #include <Settings/SettingsStore.hpp>
 #include <Debug/PulseLed.hpp>
+#include <Device/UsbFloodGuard.hpp>
 
 MainLoopTask& MainLoopTask::instance()
 {
@@ -41,12 +42,16 @@ void MainLoopTask::run()
     }
     for (;;)
     {
-        const uint32_t flags = osThreadFlagsWait(kEventSwitch1 | kEventSwitch2,
+        const uint32_t flags = osThreadFlagsWait(kEventSwitch1 | kEventSwitch2 | kEventUsbFlood,
                                                  osFlagsWaitAny,
                                                  osWaitForever);
         if ((flags & osFlagsError) != 0U)
         {
             continue;
+        }
+        if ((flags & kEventUsbFlood) != 0U)
+        {
+            UsbFloodGuard::report();
         }
         if ((flags & kEventSwitch1) != 0U)
         {

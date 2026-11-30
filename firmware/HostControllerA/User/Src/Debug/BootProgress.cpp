@@ -72,11 +72,12 @@ extern "C" void BootProgress_Restore(void)
 
 namespace {
 
-// A busy wait: no tick runs once interrupts are off. About 4 cycles a pass;
-// the code's rhythm only needs to be roughly right.
+// A busy wait: no tick runs once interrupts are off. About 13 cycles a pass
+// at -O0 (a 1.5 s pause at 4 cycles a pass measured about 5 s on the board,
+// 2026-11-30); the rhythm only needs to be roughly right.
 void spinMs(uint32_t ms)
 {
-    const uint32_t passes = (SystemCoreClock / 4000U) * ms;
+    const uint32_t passes = (SystemCoreClock / 13000U) * ms;
     for (volatile uint32_t i = 0U; i < passes; i = i + 1U) {
     }
 }

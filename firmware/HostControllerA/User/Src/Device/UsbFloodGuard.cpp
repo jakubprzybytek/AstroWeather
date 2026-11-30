@@ -19,6 +19,16 @@ bool reported = false;
 uint32_t retries = 0U;
 bool pausedSinceLastCheck = false;
 
+// Handed from the timer task to the reporting task (critical section).
+bool startPending = false;
+uint32_t startFlags = 0U;
+bool overPending = false;
+uint32_t overRetries = 0U;
+uint32_t overFlags = 0U;
+
+osThreadId_t reporter = nullptr;
+uint32_t reporterFlag = 0U;
+
 StaticTimer_t timerBuffer;
 
 void resume()
@@ -30,30 +40,42 @@ void resume()
     NVIC_EnableIRQ(USB_UCPD1_2_IRQn);
 }
 
+void notifyReporter()
+{
+    if (reporter != nullptr) {
+        (void)osThreadFlagsSet(reporter, reporterFlag);
+    }
+}
+
+// Runs in the FreeRTOS timer task, whose 1 KB stack is too small for
+// LogService::logf(): it only hands over what to log (the first flood build
+// overflowed it, 2026-11-30).
 void onTimer(TimerHandle_t)
 {
     if (paused) {
         pausedSinceLastCheck = true;
         if (!reported) {
-            char flags[48];
-            BootProgress::formatUsbFlags(floodFlags, flags, sizeof(flags));
-            LogService::instance().logf(LogService::Level::Warn,
-                                        "USB interrupt flood (%s): USB paused, retrying every %lu ms",
-                                        flags, static_cast<unsigned long>(UsbFloodGuard::kRetryMs));
+            taskENTER_CRITICAL();
+            startPending = true;
+            startFlags = floodFlags;
+            taskEXIT_CRITICAL();
             reported = true;
+            notifyReporter();
         }
         ++retries;
         resume();
         return;
     }
     if (reported && !pausedSinceLastCheck) {
-        char flags[48];
-        BootProgress::formatUsbFlags(floodFlags, flags, sizeof(flags));
-        LogService::instance().logf(LogService::Level::Info, "USB interrupt flood over after %lu retries (%s)",
-                                    static_cast<unsigned long>(retries), flags);
+        taskENTER_CRITICAL();
+        overPending = true;
+        overRetries = retries;
+        overFlags = floodFlags;
+        taskEXIT_CRITICAL();
         reported = false;
         retries = 0U;
         floodFlags = 0U;
+        notifyReporter();
     }
     pausedSinceLastCheck = false;
 }
@@ -80,12 +102,40 @@ extern "C" void UsbFloodGuard_Tick(void)
 
 namespace UsbFloodGuard {
 
-void start()
+void start(osThreadId_t reportTo, uint32_t reportFlag)
 {
+    reporter = reportTo;
+    reporterFlag = reportFlag;
     TimerHandle_t timer = xTimerCreateStatic("UsbFlood", pdMS_TO_TICKS(kRetryMs), pdTRUE, nullptr,
                                              &onTimer, &timerBuffer);
     if (timer != nullptr) {
         (void)xTimerStart(timer, 0);
+    }
+}
+
+void report()
+{
+    taskENTER_CRITICAL();
+    const bool start = startPending;
+    const uint32_t sFlags = startFlags;
+    const bool over = overPending;
+    const uint32_t oRetries = overRetries;
+    const uint32_t oFlags = overFlags;
+    startPending = false;
+    overPending = false;
+    taskEXIT_CRITICAL();
+
+    char flags[48];
+    if (start) {
+        BootProgress::formatUsbFlags(sFlags, flags, sizeof(flags));
+        LogService::instance().logf(LogService::Level::Warn,
+                                    "USB interrupt flood (%s): USB paused, retrying every %lu ms", flags,
+                                    static_cast<unsigned long>(kRetryMs));
+    }
+    if (over) {
+        BootProgress::formatUsbFlags(oFlags, flags, sizeof(flags));
+        LogService::instance().logf(LogService::Level::Info, "USB interrupt flood over after %lu retries (%s)",
+                                    static_cast<unsigned long>(oRetries), flags);
     }
 }
 
