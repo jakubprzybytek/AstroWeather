@@ -352,8 +352,10 @@ CommandResult handleStatusCommand(const char* command, Display::Display* display
         if (BootProgress::previous(before)) {
             char flags[48];
             BootProgress::formatUsbFlags(before.usbFlags, flags, sizeof(flags));
-            line("last boot  reached %s, %lu USB interrupts (%s)", BootProgress::stageName(before.stage),
-                 static_cast<unsigned long>(before.usbInterrupts), flags);
+            char halted[64];
+            BootProgress::formatHalt(before, halted, sizeof(halted));
+            line("last boot  reached %s, %lu USB interrupts (%s)%s", BootProgress::stageName(before.stage),
+                 static_cast<unsigned long>(before.usbInterrupts), flags, halted);
         } else {
             line("last boot  no record: power was off");
         }

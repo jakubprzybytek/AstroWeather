@@ -94,7 +94,12 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-
+  /* A jump, not a call, so LR still holds EXC_RETURN; at -O0 the
+     prologue may have pushed onto the main stack, so a fault in an interrupt
+     reads a slightly wrong PC (a task's fault, on the process stack, is exact). */
+  __asm volatile("ldr r0, =BootProgress_HardFault\n"
+                 "bx  r0\n"
+                 ".ltorg\n");
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {

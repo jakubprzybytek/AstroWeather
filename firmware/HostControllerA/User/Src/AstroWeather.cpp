@@ -95,10 +95,13 @@ void startWithSettings() {
     if (BootProgress::previous(before)) {
       char flags[48];
       BootProgress::formatUsbFlags(before.usbFlags, flags, sizeof(flags));
-      LogService::instance().logf(LogService::Level::Info,
-                                  "Before this reset: boot stage %s, %lu USB interrupts (%s)",
+      char halted[64];
+      BootProgress::formatHalt(before, halted, sizeof(halted));
+      // A halt is a warning, so the error log keeps it for 'errors'.
+      LogService::instance().logf(before.haltCode != 0U ? LogService::Level::Warn : LogService::Level::Info,
+                                  "Before this reset: boot stage %s, %lu USB interrupts (%s)%s",
                                   BootProgress::stageName(before.stage),
-                                  static_cast<unsigned long>(before.usbInterrupts), flags);
+                                  static_cast<unsigned long>(before.usbInterrupts), flags, halted);
     } else {
       LogService::instance().logf(LogService::Level::Info,
                                   "Before this reset: no record (power was off)");

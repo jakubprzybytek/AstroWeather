@@ -45,6 +45,33 @@ void BootProgress_Mark(enum BootProgress_Stage stage);
 // From MX_GPIO_Init(), which drives both LEDs low: shows the last stage again.
 void BootProgress_Restore(void);
 
+// Where the firmware halts for good: each blinks its own code on the LEDs.
+enum BootProgress_HaltCode {
+    BootProgress_HaltHardFault = 1,
+    BootProgress_HaltErrorHandler = 2,
+    BootProgress_HaltAssert = 3,
+    BootProgress_HaltStackOverflow = 4,
+};
+
+// Never returns: records the code and the address in retained RAM, then with
+// interrupts off blinks both LEDs the code's number of times (200 ms on,
+// 200 ms off) and leaves them off 1.5 s, forever. Works in any context,
+// before HAL_Init() too. The address is the code that halted: the faulting
+// instruction for a hard fault, the caller otherwise.
+void BootProgress_HaltAt(enum BootProgress_HaltCode code, uint32_t address) __attribute__((noreturn));
+
+// The same, with the caller's address.
+void BootProgress_Halt(enum BootProgress_HaltCode code) __attribute__((noreturn));
+
+// HardFault_Handler(): reads the faulting PC from the exception frame.
+void BootProgress_HardFault(void) __attribute__((noreturn));
+
+// configASSERT() in FreeRTOSConfig.h, with the asserting code's address.
+void BootProgress_AssertFailed(void) __attribute__((noreturn));
+
+// vApplicationStackOverflowHook(), with the task's name.
+void BootProgress_StackOverflow(const char* taskName) __attribute__((noreturn));
+
 // From the USB interrupt handler, before the HAL: counts the interrupt and
 // records its USB_ISTR flags.
 void BootProgress_UsbInterrupt(uint32_t istr);
@@ -54,7 +81,8 @@ void BootProgress_UsbInterrupt(uint32_t istr);
 
 namespace BootProgress {
 
-constexpr uint32_t kMagic = 0x424F4F54U; // "BOOT"
+// Changed with the Record layout, so an older layout reads as no record.
+constexpr uint32_t kMagic = 0x424F4F32U; // "BOO2"
 constexpr uint32_t kFloodToggleMask = 0x0FFFU;
 
 struct Record {
@@ -62,7 +90,44 @@ struct Record {
     uint32_t stage;
     uint32_t usbInterrupts;
     uint32_t usbFlags; // USB_ISTR bits seen, ORed
+    uint32_t haltCode; // BootProgress_HaltCode, 0 if it did not halt
+    uint32_t haltAddress;
+    char haltTask[12]; // stack overflow: the task's name
 };
+
+inline const char* haltName(uint32_t code)
+{
+    switch (code) {
+    case BootProgress_HaltHardFault:
+        return "hard fault";
+    case BootProgress_HaltErrorHandler:
+        return "Error_Handler";
+    case BootProgress_HaltAssert:
+        return "assert";
+    case BootProgress_HaltStackOverflow:
+        return "stack overflow";
+    default:
+        return "unknown halt";
+    }
+}
+
+// ", HALTED: hard fault at 0x08012345" or ", HALTED: stack overflow in
+// 'Name'"; empty if the boot did not halt.
+inline void formatHalt(const Record& record, char* out, std::size_t size)
+{
+    if (record.haltCode == 0U) {
+        std::snprintf(out, size, "%s", "");
+    } else if (record.haltCode == BootProgress_HaltStackOverflow) {
+        char task[sizeof(record.haltTask) + 1U] = {};
+        for (std::size_t i = 0U; i < sizeof(record.haltTask) && record.haltTask[i] != '\0'; ++i) {
+            task[i] = record.haltTask[i];
+        }
+        std::snprintf(out, size, ", HALTED: stack overflow in '%s'", task);
+    } else {
+        std::snprintf(out, size, ", HALTED: %s at 0x%08lX", haltName(record.haltCode),
+                      static_cast<unsigned long>(record.haltAddress));
+    }
+}
 
 // What the previous boot left; false after a power loss (nothing retained).
 bool previous(Record& out);

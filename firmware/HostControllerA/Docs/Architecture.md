@@ -71,6 +71,24 @@ interrupts and the `USB_ISTR` flags they carried. The next boot after a reset
 logs them (`Before this reset: ...`) and `status` shows them (`last boot`).
 Every 4096th USB interrupt toggles LED_2, so a flood of them flickers it.
 
+The four places that used to halt silently now blink a code instead: both
+LEDs flash N times (200 ms on, 200 ms off), then stay off 1.5 s, over and
+over, with interrupts off.
+
+| Flashes | Halted in | Address recorded |
+|---|---|---|
+| 1 | `HardFault_Handler()` | the faulting instruction (exact in a task; in an interrupt, read 8 bytes off by the handler's prologue) |
+| 2 | `Error_Handler()` | its caller |
+| 3 | `configASSERT()` | the asserting code |
+| 4 | `vApplicationStackOverflowHook()` | none; the task's name instead |
+
+The code and the address also go into the retained record, so after a
+reset `last boot` and the boot log end with `, HALTED: hard fault at
+0x0801F2C4` or `, HALTED: stack overflow in 'Name'`. The boot log line is a
+warning when the boot before halted, so the error log keeps it. Look the
+address up with `arm-none-eabi-addr2line -f -e build/Debug/HostControllerA.elf
+<address>` on the same build.
+
 ### USB Interrupt Flood
 
 Plugged into a PC that is switched off, the USB peripheral raises its

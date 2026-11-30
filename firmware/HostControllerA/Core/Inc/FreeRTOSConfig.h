@@ -133,7 +133,14 @@ to exclude the API function. */
 /* Normal assert() semantics without relying on the provision of an assert.h
 header file. */
 /* USER CODE BEGIN 1 */
-#define configASSERT( x ) if ((x) == 0) {taskDISABLE_INTERRUPTS(); for( ;; );}
+/* A failed assert blinks its code on the LEDs (Debug/BootProgress.hpp). */
+#if defined(__ICCARM__) || defined(__CC_ARM) || defined(__GNUC__)
+#ifdef __cplusplus
+extern "C"
+#endif
+void BootProgress_AssertFailed(void) __attribute__((noreturn));
+#endif
+#define configASSERT( x ) if ((x) == 0) {BootProgress_AssertFailed();}
 /* USER CODE END 1 */
 
 /* Definitions that map the FreeRTOS port interrupt handlers to their CMSIS

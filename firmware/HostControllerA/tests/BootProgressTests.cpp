@@ -64,6 +64,29 @@ void testStageNames()
     expect(std::strcmp(BootProgress::stageName(9U), "unknown") == 0, "an unknown stage");
 }
 
+void expectHalt(const BootProgress::Record& record, const char* expected)
+{
+    char text[64];
+    BootProgress::formatHalt(record, text, sizeof(text));
+    expect(std::strcmp(text, expected) == 0, expected);
+}
+
+void testHalt()
+{
+    BootProgress::Record record = {};
+    expectHalt(record, "");
+    record.haltCode = BootProgress_HaltHardFault;
+    record.haltAddress = 0x0801F2C4U;
+    expectHalt(record, ", HALTED: hard fault at 0x0801F2C4");
+    record.haltCode = BootProgress_HaltAssert;
+    expectHalt(record, ", HALTED: assert at 0x0801F2C4");
+    record.haltCode = BootProgress_HaltStackOverflow;
+    std::memcpy(record.haltTask, "MainLoopTask", sizeof(record.haltTask)); // fills it, no terminator
+    expectHalt(record, ", HALTED: stack overflow in 'MainLoopTask'");
+    std::memcpy(record.haltTask, "Log", 4);
+    expectHalt(record, ", HALTED: stack overflow in 'Log'");
+}
+
 } // namespace
 
 int main()
@@ -72,5 +95,6 @@ int main()
     testStagesDiffer();
     testUsbFlags();
     testStageNames();
+    testHalt();
     return Test::finish("BootProgress");
 }
