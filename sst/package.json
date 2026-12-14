@@ -16,14 +16,14 @@
     "test:all": "vitest run"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "jsdom": "^30.1.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1171.0",
-    "@aws-sdk/lib-dynamodb": "^3.1171.0",
-    "node-html-parser": "^9.0.7",
+    "@aws-sdk/client-dynamodb": "^3.1185.0",
+    "@aws-sdk/lib-dynamodb": "^3.1185.0",
+    "node-html-parser": "^9.0.14",
     "sst": "^4.17.2",
     "suncalc": "^2.1.4"
   }
