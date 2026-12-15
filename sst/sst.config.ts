@@ -114,9 +114,12 @@ export default $config({
       },
       transform: {
         stage: {
+          // Prod: 1 request/s, burst 1. Dev and int allow a little more, so the E2E and
+          // integration tests (a page load makes several calls at once) don't get 429s
+          // (agent-playbook standards/security.md).
           defaultRouteSettings: {
-            throttlingBurstLimit: 1,
-            throttlingRateLimit: 1
+            throttlingBurstLimit: isProd ? 1 : 5,
+            throttlingRateLimit: isProd ? 1 : 2
           }
         }
       },

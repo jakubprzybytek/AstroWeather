@@ -27,7 +27,7 @@ to call a separate endpoint for each data source.
   - **Output**: JSON with one aurora source's values grouped into local nights,
     at the source's own granularity, used by the web UI's helper tools (see
     [Web UI](#web-ui)).
-- **Throttling**: burst of one request and a steady rate of one request per second.
+- **Throttling**: on prod, a burst of one request and a steady rate of one request per second; dev and int allow a burst of 5 and two requests per second, for the tests.
 
 #### Access control
 

@@ -243,8 +243,9 @@ their source and affected nights.
 
 ### Rate limiting and caching
 
-API Gateway limits the API to a burst of one request and a steady-state rate of
-one request per second. Requests beyond these limits are throttled by API
+On prod, API Gateway limits the API to a burst of one request and a steady-state
+rate of one request per second (dev and int: burst 5, two requests per second,
+so the tests are not throttled). Requests beyond these limits are throttled by API
 Gateway. The API does not currently emit cache headers or use response caching.
 
 ## Errors
@@ -255,7 +256,7 @@ Gateway. The API does not currently emit cache headers or use response caching.
 | `404` | `error=configuration_not_found` response | The identifier is missing or unknown |
 | `401` | `{"message":"Unauthorized"}` from API Gateway | No Cognito token on `/astro/...`, or no `key` on `/device/astro/...` |
 | `403` | `{"message":"Forbidden"}` from API Gateway | Wrong device key |
-| `429` | API Gateway's throttling response | Over the stage's one request per second |
+| `429` | API Gateway's throttling response | Over the stage's limit (prod: one request per second) |
 | `500` | `error=forecast_unavailable` response | No trustworthy protocol response can be assembled |
 
 The API does not expose upstream errors, AWS details, or stack traces to the

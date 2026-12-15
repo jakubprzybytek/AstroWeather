@@ -143,8 +143,8 @@ The suite covers:
   [development.md](development.md#tests)), `/configurations` lists the
   configurations and `/astro/wroclaw` returns the forecast.
 
-Requests that hit the stage's one-request-per-second throttle (`429`) are
-retried a few times.
+Requests that hit the stage's throttle (`429`; int allows a burst of 5 and two
+requests per second) are retried a few times.
 
 The tests call the public API hostname over HTTPS, so they exercise its
 certificate too. They do not check that plain HTTP is refused. After
