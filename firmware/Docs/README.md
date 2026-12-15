@@ -22,4 +22,4 @@ documents are listed in its README.
 | `Bypass` | Bench USB-to-UART bridge for the ST67 module, STM32G0B0 | [README](../Bypass/README.md) |
 
 The board hardware (schematic review, display board parts, known display
-faults) is documented in [KiCad/Docs](../../KiCad/Docs/README.md).
+faults) is documented in [pcb/Docs](../../pcb/Docs/README.md).

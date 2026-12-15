@@ -529,3 +529,7 @@ A host-side logic change needs the native tests; a firmware behaviour change
 needs at least the build and a console capture from a programmed board. If a
 Wi-Fi fetch fails with `[ERR] sem_if_ready not received`, the ST67 module did
 not signal ready; see [WiFi.md](../HostControllerA/Docs/WiFi.md).
+
+## Deviations
+
+From the owner's [documentation standard](https://github.com/jakubprzybytek/agent-playbook/blob/main/standards/documentation.md): the firmware (`firmware/`) and hardware (`pcb/`) docs keep their `Docs/` folders and their file names (`Development.md`, `Hardware_Review.md`, ...). The `sync-docs` skill (`.claude/skills/sync-docs/`), its structure check and code comments that cite these paths rely on them. The rest of the standard applies: current state only, history in `archive/` with its header and index. The server (`sst/`) follows the standard in full.

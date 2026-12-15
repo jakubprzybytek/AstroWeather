@@ -8,8 +8,8 @@ Prices and stock were first checked on 2026-09-22 and last on 2026-09-24; `L601`
 
 ## Sources and caveats
 
-- The BOM comes from `KiCad/AstroWeather.kicad_sch` (KiCad 9 `kicad-cli` BOM and netlist export). The per-board BOM is in [`Display_Board_BOM.csv`](Display_Board_BOM.csv).
-- `KiCad/Controller.kicad_sch` is not part of the sheet hierarchy and was ignored.
+- The BOM comes from `pcb/AstroWeather.kicad_sch` (KiCad 9 `kicad-cli` BOM and netlist export). The per-board BOM is in [`Display_Board_BOM.csv`](Display_Board_BOM.csv).
+- `pcb/Controller.kicad_sch` is not part of the sheet hierarchy and was ignored.
 - Mouser blocks automated fetches; it was checked on 2026-09-24 through a browser session on `mouser.pl`.
 - TME prices are net. Farnell prices include 23% VAT. Mouser prices are compared as net.
 - Quantities below assume 5 boards.

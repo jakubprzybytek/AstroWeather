@@ -20,7 +20,7 @@ The pull-ups are sized for the eventual bus of one EEPROM and up to ten
 display boards, roughly 300-450 pF, where the common 4.7 kΩ would exceed the
 1 us rise time 100 kHz allows. Without pull-ups the lines never return high,
 the peripheral latches BUSY on its first START and no device responds. They are
-`dnp` in the schematic ([Hardware review](../../KiCad/Docs/Hardware_Review.md) H-4).
+`dnp` in the schematic ([Hardware review](../../pcb/Docs/Hardware_Review.md) H-4).
 
 ### Devices
 

@@ -1,6 +1,6 @@
 # Development
 
-The server (API, ingestion and web UI) is developed and delivered per the [continuous-delivery standard](https://github.com/jakubprzybytek/agent-playbook/blob/main/skills/continuous-delivery/STANDARD.md): develop on `dev`, every push to `main` that changes `sst/` goes through `int` to `prod`. This file holds what is specific to this app. All commands run from the `sst/` directory.
+The server (API, ingestion and web UI) is developed and delivered per the [delivery standard](https://github.com/jakubprzybytek/agent-playbook/blob/main/standards/delivery.md): develop on `dev`, every push to `main` that changes `sst/` goes through `int` to `prod`. This file holds what is specific to this app. All commands run from the `sst/` directory.
 
 ## Stages
 
@@ -67,11 +67,11 @@ The device keeps the host and key in its EEPROM, set on its USB console with `ap
 
 Ask before pushing changes that touch data, resources holding data, access, or cost (the standard, section 5). Here also: anything that changes the device route, its key or its response format (the device is in the field), the schedules, or the accepted groups.
 
-Dependencies: Dependabot per the [dependabot standard](https://github.com/jakubprzybytek/agent-playbook/blob/main/skills/dependabot/STANDARD.md), for both lockfiles; pull requests run `.github/workflows/pull-request-checks.yaml`.
+Dependencies: Dependabot per the [dependencies standard](https://github.com/jakubprzybytek/agent-playbook/blob/main/standards/dependencies.md), for both lockfiles; pull requests run `.github/workflows/pull-request-checks.yaml`.
 
 ## Troubleshooting
 
-- **IAM authorization errors during deploy** (`AccessDenied`, `is not authorized to perform`): the deployment policy is missing an action. Follow the "fix missing permissions" procedure of the `aws-github-deploy` skill ([agent-playbook](https://github.com/jakubprzybytek/agent-playbook/tree/main/skills/aws-github-deploy)): add the action to [infra/github/deploy-policy.json](../infra/github/deploy-policy.json) and publish it with `setup-role.sh`.
+- **IAM authorization errors during deploy** (`AccessDenied`, `is not authorized to perform`): the deployment policy is missing an action. Follow the "a deploy fails with an authorization error" procedure of the `sst-app` skill ([agent-playbook](https://github.com/jakubprzybytek/agent-playbook/tree/main/skills/sst-app)): add the action to [infra/github/deploy-policy.json](../infra/github/deploy-policy.json) and publish it with `setup-role.sh`.
 - **Stale lock after an interrupted deploy:** confirm no other deployment is running, then run `npx sst unlock --stage <stage>`.
 
 ## Deviations

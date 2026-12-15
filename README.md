@@ -22,7 +22,7 @@ weather supplier ──> sst API (AWS) ──HTTP──> host board ──I2C─
 | [`firmware/Common/`](firmware/Common/) | Code compiled into both firmware images: display encoding and multiplexing, the SCT2xxx driver, the I2C message, task helpers, and their native tests | [README](firmware/Common/README.md) |
 | [`firmware/Bypass/`](firmware/Bypass/) | Bench firmware for a separate STM32G0B0 board: a USB-to-UART bridge for talking to and flashing the ST67W611M Wi-Fi module | [README](firmware/Bypass/README.md) |
 | [`firmware/Docs/`](firmware/Docs/) | Documentation shared by the firmware projects: development workflow, display, I2C, testing, utilities | [README](firmware/Docs/README.md) |
-| [`KiCad/`](KiCad/) | Schematic and PCB of the board. One design is populated as the host or as a display board | [README](KiCad/Docs/README.md) |
+| [`pcb/`](pcb/) | KiCad schematic and PCB of the board. One design is populated as the host or as a display board | [README](pcb/Docs/README.md) |
 
 ## Documentation
 
@@ -32,6 +32,7 @@ weather supplier ──> sst API (AWS) ──HTTP──> host board ──I2C─
 - [api.md](sst/docs/api.md) and [api-payload.md](sst/docs/api-payload.md): the forecast endpoint and its text payload, which the firmware parses
 - [clearoutside-weather-supplier.md](sst/docs/clearoutside-weather-supplier.md): the weather source in use
 - [meteosource-weather-supplier.md](sst/docs/meteosource-weather-supplier.md): evaluation of a possible second source
+- [aurora-forecast-supplier.md](sst/docs/aurora-forecast-supplier.md): evaluation of aurora forecast sources
 - [development.md](sst/docs/development.md): setup, local development and deployment
 - [testing.md](sst/docs/testing.md): unit and integration tests
 
@@ -47,11 +48,11 @@ the document for each; documents shared by the projects are in
 - [Development.md](firmware/Docs/Development.md): build, flash, debug, connecting over USB, CubeMX rules, for every project
 - [Console.md](firmware/HostControllerA/Docs/Console.md): every console command, including Wi-Fi and server settings
 
-**Hardware ([`KiCad/Docs`](KiCad/Docs/README.md))**
+**Hardware ([`pcb/Docs`](pcb/Docs/README.md))**
 
-- [Hardware_Review.md](KiCad/Docs/Hardware_Review.md): design review, open issues, and measured current draw
-- [Display-Issues.md](KiCad/Docs/Display-Issues.md): hardware problems seen on the LED displays, such as the prototype's matrix column faults around `U505`
-- [Display_Board_Purchasing.md](KiCad/Docs/Display_Board_Purchasing.md) and [Display_Board_BOM.csv](KiCad/Docs/Display_Board_BOM.csv): parts for the display boards
+- [Hardware_Review.md](pcb/Docs/Hardware_Review.md): design review, open issues, and measured current draw
+- [Display-Issues.md](pcb/Docs/Display-Issues.md): hardware problems seen on the LED displays, such as the prototype's matrix column faults around `U505`
+- [Display_Board_Purchasing.md](pcb/Docs/Display_Board_Purchasing.md) and [Display_Board_BOM.csv](pcb/Docs/Display_Board_BOM.csv): parts for the display boards
 
 ## Status
 
@@ -62,7 +63,7 @@ the document for each; documents shared by the projects are in
   board runs the DisplayController firmware on the host's I2C bus. See the feature table in the
   [firmware README](firmware/HostControllerA/README.md#features).
 - The prototype host board carries hand rework for hardware issues that are not
-  yet in the design files. See [Hardware_Review.md](KiCad/Docs/Hardware_Review.md#issues-sorted-by-severity).
+  yet in the design files. See [Hardware_Review.md](pcb/Docs/Hardware_Review.md#issues-sorted-by-severity).
 
 ## Getting started
 

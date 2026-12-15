@@ -69,7 +69,7 @@ Not worth unit testing: the real Wi-Fi session, `LogService` over USB,
 `PcbDisplayBoard` multiplexing timing and RTC register access. A scripted
 smoke test on `tools/astro_console.py capture` (boot, `status`,
 `astro refresh`, check the success lines) and the ADC known-voltage test from
-the [hardware review](../../../KiCad/Docs/Hardware_Review.md) cover them.
+the [hardware review](../../../pcb/Docs/Hardware_Review.md) cover them.
 
 **HTTPS certificate cases** need no test
 server and no module reflash. Build with

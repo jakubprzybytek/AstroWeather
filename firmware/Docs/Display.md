@@ -326,7 +326,7 @@ a byte. An SCT output bit of 1 lights its LED.
 - All `DISPLAY_x_EN` outputs are active-low.
 - Matrix columns 1 to 21 are SCT bits 0 to 20: columns 1-16 on `U505` outputs
   0-15, columns 17-21 on `U510` outputs 0-4. Known faults around `U505` on the
-  prototype are in [Display-Issues.md](../../KiCad/Docs/Display-Issues.md#matrix-column-faults-around-u505).
+  prototype are in [Display-Issues.md](../../pcb/Docs/Display-Issues.md#matrix-column-faults-around-u505).
 
 ## Refresh Operation
 
@@ -429,7 +429,7 @@ divider and lowers `LED_BRIGHTNESS` by a fixed ratio, from about 1.17 V to
 Only the host drives the pin; how is in its
 [Display.md](../HostControllerA/Docs/Display.md#low-brightness). The net is
 bussed, so the DisplayController leaves its own `PB8` in analog mode and never
-drives it ([Hardware review](../../KiCad/Docs/Hardware_Review.md) M-4).
+drives it ([Hardware review](../../pcb/Docs/Hardware_Review.md) M-4).
 
 ## Tests
 

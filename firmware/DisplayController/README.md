@@ -5,7 +5,7 @@ receives its display content from the host over I2C and multiplexes it onto
 its own four seven-segment displays and 5x21 dot matrix. A display board is
 the same PCB as the host, populated without the Wi-Fi module, the USB port and
 the EEPROM; see
-[Display_Board_Purchasing.md](../../KiCad/Docs/Display_Board_Purchasing.md).
+[Display_Board_Purchasing.md](../../pcb/Docs/Display_Board_Purchasing.md).
 
 The first display board runs it on the host's I2C bus at `0x11`.
 
@@ -32,14 +32,14 @@ checked on the board · 🔴 not started.
 | Reject unknown commands and short writes, keeping the previous frame | 🔵 | Counted in `g_displayStats` | [I2C.md](../Docs/I2C.md#display-board-side) |
 | Recover from bus errors | 🔵 | Listening restarts after an error and is checked every second | [I2C.md](../Docs/I2C.md#display-board-side) |
 | **Brightness** | | | |
-| Never drive the bussed `LOW_POWER_ENABLE` line | ✅ | `PB8` stays analog; the host drives it for every board ([Hardware review](../../KiCad/Docs/Hardware_Review.md) M-4) | [Display.md](../Docs/Display.md#low-brightness) |
+| Never drive the bussed `LOW_POWER_ENABLE` line | ✅ | `PB8` stays analog; the host drives it for every board ([Hardware review](../../pcb/Docs/Hardware_Review.md) M-4) | [Display.md](../Docs/Display.md#low-brightness) |
 | **Development aids** | | | |
 | Heartbeat on `LED_1`, 20 ms every 2 s, from the refresh interrupt | 🔵 | Frame 1 of every 100 on the shared timeline, so in step with the host once synced; twice (frames 1 and 11) while not locked to it | [TimelineSync.md](../Docs/TimelineSync.md#the-timeline-on-every-board) |
 | `LED_2` flashes on every write addressed to the board | 🔵 | 20 ms, from the address-match interrupt, through the shared `PulseLed`; not for the sync broadcast or the status reads | [Architecture.md](Docs/Architecture.md#screens) |
 | Switch 1 steps through test screens, switch 2 shows the address | 🔵 | All segments, then an identify pattern; test screens close after 60 s, the address after 3 s | [Architecture.md](Docs/Architecture.md#screens) |
 | Diagnostic counters, read over SWD | ✅ | `g_displayStats`: frames, attributes, rejects, short writes, probes, I2C errors, refresh counters; the sync counters, error, drift, rate and HSITRIM (🔵) | [Architecture.md](Docs/Architecture.md#diagnostics) |
 | Stack overflow hook | ✅ | Halts with the task name in `g_stackOverflowTaskName` | [Architecture.md](Docs/Architecture.md#diagnostics) |
-| Console over USART2 (`PA2`/`PA3`, 115200) | 🔴 | The G070 has no USB; USART2 is disabled in CubeMX. Wiring in [Display_Board_Purchasing.md](../../KiCad/Docs/Display_Board_Purchasing.md#console-over-uart) | |
+| Console over USART2 (`PA2`/`PA3`, 115200) | 🔴 | The G070 has no USB; USART2 is disabled in CubeMX. Wiring in [Display_Board_Purchasing.md](../../pcb/Docs/Display_Board_Purchasing.md#console-over-uart) | |
 | **Platform** | | | |
 | CubeMX project on the STM32G070, `Debug` and `Release` presets | ✅ | Compiles the shared code from `../Common` | [Development.md](../Docs/Development.md) |
 | FreeRTOS with static tasks; `defaultTask` exits at start | ✅ | The 3072-byte heap is used only by `defaultTask` until it exits | [Architecture.md](Docs/Architecture.md#tasks) |
@@ -103,7 +103,7 @@ Shared with the host ([firmware/Docs](../Docs/README.md)):
 - [Testing.md](../Docs/Testing.md): native tests
 - [Utilities.md](../Docs/Utilities.md): tasks, mutexes, switches, the microsecond clock, HSI trim, LEDs
 
-Hardware: [KiCad/Docs](../../KiCad/Docs/README.md).
+Hardware: [pcb/Docs](../../pcb/Docs/README.md).
 
 ## Known Limitations and Open Items
 

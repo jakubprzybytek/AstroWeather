@@ -237,7 +237,7 @@ result, VREFINT and temperature included, was meaningless. Rewiring pin 5 to
 VDD on the prototype fixed it; current sensing now works with the shipped
 three-channel, oversampled configuration. The schematic and PCB still carry
 the fault (issue C-1 in
-[Hardware_Review.md](../../../../KiCad/Docs/Hardware_Review.md)). The rest of this
+[Hardware_Review.md](../../../../pcb/Docs/Hardware_Review.md)). The rest of this
 section is kept for reference.
 
 ### Symptom

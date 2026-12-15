@@ -651,7 +651,7 @@ console has no authentication.
 The DisplayController is a separate project (`../DisplayController`) on an
 STM32G070, which has no USB, and it does not build the console or the log. A
 console over USART2 is planned; see
-[Display_Board_Purchasing.md](../../../KiCad/Docs/Display_Board_Purchasing.md#console-over-uart).
+[Display_Board_Purchasing.md](../../../pcb/Docs/Display_Board_Purchasing.md#console-over-uart).
 `ConsoleService` keeps its `ERR display-unavailable`, `ERR eeprom-unavailable`
 and `ERR settings-unavailable` replies for a start without those devices.
 

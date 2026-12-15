@@ -42,7 +42,7 @@ to four remote display boards.
 
 The full pin map and the interrupt priorities are in
 [Architecture.md](Docs/Architecture.md#peripherals-and-pins). The board design
-and its known issues are in [KiCad/Docs](../../KiCad/Docs/README.md).
+and its known issues are in [pcb/Docs](../../pcb/Docs/README.md).
 
 ## Quick Start
 
@@ -70,7 +70,7 @@ and its known issues are in [KiCad/Docs](../../KiCad/Docs/README.md).
 
 Status: ✅ done · 🟡 partial · 🔴 not started · ⚠️ blocked by hardware.
 Hardware issue IDs (C-1, H-1, ...) refer to
-[Hardware_Review.md](../../KiCad/Docs/Hardware_Review.md).
+[Hardware_Review.md](../../pcb/Docs/Hardware_Review.md).
 
 | Feature | Status | Notes | Document |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Hardware issue IDs (C-1, H-1, ...) refer to
 | Refresh from switch 1 or the console | ✅ | A second request while busy is rejected | [AstroRefresh.md](Docs/AstroRefresh.md#triggers) |
 | Current-hour indicator: tonight's board shows the current hour's column one level brighter | 🟡 | Unit tested; not yet seen on the boards | [AstroRefresh.md](Docs/AstroRefresh.md#current-hour-indicator) |
 | **Display** | | | |
-| Local LED board: interrupt-driven multiplexing, refresh progress bar | ✅ | Matrix column 1 stays lit on the prototype ([Display-Issues.md](../../KiCad/Docs/Display-Issues.md)) | [Display.md](../Docs/Display.md) |
+| Local LED board: interrupt-driven multiplexing, refresh progress bar | ✅ | Matrix column 1 stays lit on the prototype ([Display-Issues.md](../../pcb/Docs/Display-Issues.md)) | [Display.md](../Docs/Display.md) |
 | Blinking and four brightness levels per segment and pixel | ✅ | The forecast's matrix rows carry levels and blink; the clock's colon and the progress bar blink | [Display.md](../Docs/Display.md#blink-and-brightness-levels) |
 | Numeric formatting: fixed point, time, display text, `?`, "no data" | ✅ | -0.5 shows as `-0.5`; the forecast's numerics are text such as `d 12`; anything that does not fit four digits shows the error pattern | [Display.md](../Docs/Display.md#numeric-representation) |
 | Boot screens: slot test, then the host's strap address, build number and crystal start-up time | ✅ | Shared with the display boards | [Display.md](../Docs/Display.md#boot-screens) |
@@ -101,9 +101,9 @@ Hardware issue IDs (C-1, H-1, ...) refer to
 | System clock from the 24 MHz crystal | ✅ | `time hsi` and `tools/hsi_measure.py`'s trim are left over from HSI16 and have no effect | [TimelineSync.md](../Docs/TimelineSync.md#the-hosts-clock) |
 | **Power and sensing** | | | |
 | Current, temperature and VDDA monitor | ✅ (reworked board) | Needs the C-1 and H-1 rework | [CurrentSense.md](Docs/CurrentSense.md) |
-| VBUS voltage sense | ⚠️ | PC7 is not an ADC pin and has no divider (H-1, H-2) | [Hardware review](../../KiCad/Docs/Hardware_Review.md) |
-| USB-PD negotiation for more than 5 V | 🔴 | Hardware changes needed; see the [study](../../KiCad/Docs/archive/USB_PD_Feasibility.md) | |
-| Reading the USB-C current limit (CC pins) | 🔴 | Worst-case load exceeds the USB default (H-5) | [Hardware review](../../KiCad/Docs/Hardware_Review.md) |
+| VBUS voltage sense | ⚠️ | PC7 is not an ADC pin and has no divider (H-1, H-2) | [Hardware review](../../pcb/Docs/Hardware_Review.md) |
+| USB-PD negotiation for more than 5 V | 🔴 | Hardware changes needed; see the [study](../../pcb/Docs/archive/USB_PD_Feasibility.md) | |
+| Reading the USB-C current limit (CC pins) | 🔴 | Worst-case load exceeds the USB default (H-5) | [Hardware review](../../pcb/Docs/Hardware_Review.md) |
 | **System** | | | |
 | USB console: commands, help, log, statistics | ✅ | `help`, `help <group> <command>`, `help all` | [Console.md](Docs/Console.md) |
 | Display commands for this board, a remote board or all | ✅ | `display 0x12 test`, `display all clear` | [Console.md](Docs/Console.md#display) |
@@ -122,7 +122,7 @@ Hardware:
   (H-1). Boards built from the current files need the same changes.
 - **Random contents at power-up (L-3):** the host still starts `SCT_ENABLE`
   low; the display boards already start it high
-  ([Display-Issues.md](../../KiCad/Docs/Display-Issues.md#other-known-issues)).
+  ([Display-Issues.md](../../pcb/Docs/Display-Issues.md#other-known-issues)).
 
 Firmware, with details in each document's open items:
 

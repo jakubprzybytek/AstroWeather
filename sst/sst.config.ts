@@ -103,7 +103,7 @@ export default $config({
       primaryIndex: { hashKey: "pk", rangeKey: "sk" },
       ttl: "expireAt",
       // On prod the table can't be deleted (by a deploy, the console or the API) until this is turned off
-      // (agent-playbook aws-app-guidelines). The forecasts are re-ingested every 6 hours, so PITR is optional.
+      // (agent-playbook standards/data-safety.md). The forecasts are re-ingested every 6 hours, so PITR is optional.
       deletionProtection: isProd
     });
 

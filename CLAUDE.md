@@ -1,6 +1,14 @@
 # AstroWeather
 
-The repository layout and what each folder holds are in [README.md](README.md).
+Wi-Fi display of observing conditions: a serverless API (`sst/`, SST on AWS), firmware for the host and display boards (`firmware/`, STM32) and the board design (`pcb/`, KiCad). The layout and every document: [README.md](README.md).
+
+## Server
+
+Before running, testing or shipping anything under `sst/`, read [sst/docs/development.md](sst/docs/development.md): stages, the device key, tests, delivery and the deviations.
+
+## Docs
+
+At the end of a larger change, bring the docs in line with the `sync-docs` skill (`.claude/skills/sync-docs/`): it knows which document describes which code, and its checks must pass.
 
 ## Firmware
 

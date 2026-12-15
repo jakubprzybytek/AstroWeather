@@ -1,7 +1,7 @@
 # AstroWeather Hardware Design Review
 
 **Date:** 2026-09-23
-**Scope:** `KiCad/AstroWeather.kicad_sch` and its sub-sheets (`HostController`, `Display`, `PowerSupply`, `LightSensor`, `ST67W611M1`), cross-checked against the firmware pin map (`firmware/HostControllerA/Core/Inc/main.h`, `HostControllerA.ioc`, `Core/Src/main.c`) and the hardware notes in `firmware/HostControllerA/docs/`.
+**Scope:** `pcb/AstroWeather.kicad_sch` and its sub-sheets (`HostController`, `Display`, `PowerSupply`, `LightSensor`, `ST67W611M1`), cross-checked against the firmware pin map (`firmware/HostControllerA/Core/Inc/main.h`, `HostControllerA.ioc`, `Core/Src/main.c`) and the hardware notes in `firmware/HostControllerA/docs/`.
 
 ## Method and limits
 
@@ -9,7 +9,7 @@
 - For a few key parts (`U302`, `U601`, `Q501`, `R304`, `R305`), the net assignments on the PCB pads were read from `AstroWeather.kicad_pcb`. **The PCB layout itself (placement, copper, antenna keep-out, thermal, return paths) was not reviewed.**
 - The `STM32G0B1C(B-C-E)Tx` pin positions and alternate functions come from the STM32CubeMX MCU database installed with STM32CubeIDE 1.19.
 - Part values come from the schematic `Value` fields. The schematic has **no MPN or manufacturer fields**. Where a value is missing or a placeholder (`dnp`, `x`, `4k7 / 10k`, `D_TVS`), this review says so and does not guess.
-- `KiCad/Controller.kicad_sch` (an STM32G030F6 sheet) is not part of the hierarchy and was not reviewed.
+- `pcb/Controller.kicad_sch` (an STM32G030F6 sheet) is not part of the hierarchy and was not reviewed.
 - The same PCB is built in two ways: as the **Host Controller** (fully populated) and as up to five **Display Controllers** (no USB-C, INA180, ST67 or light sensor; see `Display_Board_Purchasing.md`). Findings note which build they affect.
 - Datasheets used:
   - SCT2024: [StarChips SCT2024 (TME copy)](https://www.tme.eu/Document/8876e3da3e0cc25d8b4c7cdeea8b8a88/SCT2024.pdf)

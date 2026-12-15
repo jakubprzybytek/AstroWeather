@@ -18,7 +18,7 @@ The measurement works on the prototype host board, which has a hand rework:
 `VREF+` (U302 pin 5) is tied to GND in the schematic and PCB, and has been
 rewired to VDD on the board. Boards built from the current design files need
 the same rework until the schematic and PCB are fixed (issue C-1 in
-[Hardware_Review.md](../../../KiCad/Docs/Hardware_Review.md)). Without it the
+[Hardware_Review.md](../../../pcb/Docs/Hardware_Review.md)). Without it the
 ADC has no reference and every result, VREFINT and temperature included, is
 meaningless. The investigation that found this is archived in
 [ADC_Current_Monitor_Troubleshooting.md](archive/ADC_Current_Monitor_Troubleshooting.md).
@@ -46,7 +46,7 @@ protection or transient detection.
 
 The firmware reads `PB2` (pin 21). The KiCad schematic routes
 `CURRENT_SENSE_FLTR` to `PC6` (pin 30) instead (issue H-1 in
-[Hardware_Review.md](../../../KiCad/Docs/Hardware_Review.md)). On the prototype
+[Hardware_Review.md](../../../pcb/Docs/Hardware_Review.md)). On the prototype
 host board `PC6` is connected to `PB2`, so both pins see the filtered
 signal. `PC6` (and `PC7`, `VOLTAGE_SENS_FLTR`) are configured as
 analog inputs with no pull, which keeps them high impedance.

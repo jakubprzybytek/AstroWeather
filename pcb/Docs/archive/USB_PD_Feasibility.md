@@ -12,7 +12,7 @@ The MCU and the power stage can support a PD sink. Firmware alone is not enough.
 
 ## Sources and caveats
 
-- Hardware findings come from the KiCad project in `KiCad/` (netlist exported with KiCad 9 `kicad-cli`) and from `HostControllerA.ioc`.
+- Hardware findings come from the KiCad project in `pcb/` (netlist exported with KiCad 9 `kicad-cli`) and from `HostControllerA.ioc`.
 - The schematic and firmware do not fully agree. The schematic routes `CURRENT_SENSE_FLTR` to `PC6` (pin 30), while the firmware reads `ADC1_IN10` on `PB2` (pin 21). Confirm that the board in use matches the schematic revision before acting on these findings.
 
 ## Relevant nets

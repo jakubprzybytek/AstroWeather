@@ -4,7 +4,7 @@ Usage: python doc_audit.py <repo root> [--history]
 
 Checks:
   layout     docs live in Docs/ folders (firmware/<project>/Docs, firmware/Docs,
-             KiCad/Docs); no lowercase docs/ folder; no stray .md elsewhere
+             pcb/Docs); no lowercase docs/ folder; no stray .md elsewhere
   archive    every archived doc starts with the "> Archived ..." header line and
              is listed in its folder's archive/README.md when one exists
   readme     each firmware project README has the required sections, and every
@@ -46,7 +46,7 @@ def walk(top):
 
 
 # layout
-for top in ('firmware', 'KiCad'):
+for top in ('firmware', 'pcb'):
     for dirpath, dirnames, filenames in walk(os.path.join(ROOT, top)):
         for d in dirnames:
             if d == 'docs':
@@ -61,7 +61,7 @@ for top in ('firmware', 'KiCad'):
             findings.append(('layout', f'{rel(os.path.join(dirpath, name))}: outside a Docs folder'))
 
 # archive
-for top in ('firmware', 'KiCad'):
+for top in ('firmware', 'pcb'):
     for dirpath, dirnames, filenames in walk(os.path.join(ROOT, top)):
         if os.path.basename(dirpath).lower() != 'archive':
             continue
@@ -126,7 +126,7 @@ for kind, text in findings:
 # history (advisory)
 if SHOW_HISTORY:
     print('\n-- lines to judge: history or plans in current docs (dates in sample output are fine) --')
-    for top in ('firmware', 'KiCad'):
+    for top in ('firmware', 'pcb'):
         for dirpath, dirnames, filenames in walk(os.path.join(ROOT, top)):
             if 'archive' in rel(dirpath).lower().split('/'):
                 continue

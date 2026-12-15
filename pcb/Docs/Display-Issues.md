@@ -84,7 +84,7 @@ rather than a broken part.
 
 The gaps are the smallest edge-to-edge distances between copper of different
 nets on the same layer: pads, tracks and vias, computed from
-`KiCad/AstroWeather.kicad_pcb`.
+`pcb/AstroWeather.kicad_pcb`.
 
 #### Column 1 leak and changing brightness
 

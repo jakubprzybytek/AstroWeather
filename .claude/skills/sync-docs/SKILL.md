@@ -18,7 +18,7 @@ is checked against the source, the `.ioc` or the built ELF.
 | Shared firmware docs: development workflow (build, flash, USB CDC connection, COM-port troubleshooting, CubeMX rules), the `Common` code, I2C, the timeline sync, the native test kit | `firmware/Docs/` (`README.md`, `Development.md`, `Display.md`, `I2C.md`, `TimelineSync.md`, `Testing.md`, `Utilities.md`) |
 | One firmware project's docs | `firmware/<Project>/Docs/` (`HostControllerA`, `DisplayController`, `Bypass`) |
 | Each project's entry point | `firmware/<Project>/README.md`; `firmware/Common/README.md` points at `firmware/Docs` |
-| Hardware: design review, display faults, purchasing, BOM | `KiCad/Docs/` with its `README.md` |
+| Hardware: design review, display faults, purchasing, BOM | `pcb/Docs/` with its `README.md` |
 | Plans, investigations, measurement logs, superseded designs | the `archive/` folder next to the current doc |
 | Server | `sst/docs/` (its own convention; only check its links unless the server changed) |
 
@@ -71,7 +71,7 @@ Change all of them together:
 | CubeMX settings that must survive regeneration | `firmware/Docs/Development.md#cubemx-compliance`, the `Architecture.md` pin tables |
 | Error log size, log line length | `Console.md` (error log, fixed limits), `ErrorLog.hpp`, help text |
 | Display board status byte (`0xA0` + locked + needs content) and the 7 h content lifetime | `firmware/Docs/I2C.md#status-read`, `TimelineSync.md`, host `Display.md`, `Console.md` (`time sync`) and its help text, DisplayController `Architecture.md` and `README.md` |
-| Hardware issue IDs (C-1, H-1, ...) | `KiCad/Docs/Hardware_Review.md`, cited from the READMEs and feature docs |
+| Hardware issue IDs (C-1, H-1, ...) | `pcb/Docs/Hardware_Review.md`, cited from the READMEs and feature docs |
 
 ## Procedure
 
@@ -103,7 +103,7 @@ List the changed areas and map them to documents:
 | `Task<N>` sizes, new static objects, heap | `Architecture.md` tasks table, `Firmware-RAM-Usage.md` |
 | `DisplayController/User/**` | `DisplayController/Docs/Architecture.md` |
 | `firmware/Bypass/**` | `firmware/Bypass/Docs/` |
-| `KiCad/**` | `KiCad/Docs/` |
+| `pcb/**` | `pcb/Docs/` |
 
 Then add the cross-cutting facts from the table above that the change touched,
 and the README feature rows and open items of every affected project.
