@@ -23,7 +23,7 @@
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1171.0",
     "@aws-sdk/lib-dynamodb": "^3.1171.0",
-    "node-html-parser": "^9.0.7",
+    "node-html-parser": "^9.0.22",
     "sst": "^4.17.2",
     "suncalc": "^2.1.4"
   }
